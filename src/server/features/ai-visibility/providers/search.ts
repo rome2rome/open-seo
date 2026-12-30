@@ -22,6 +22,7 @@ import type { ParsedAiAnswer } from "./aiEvidence";
 import { cloroLiveAnswers, postCloroAnswers, readCloroAnswer } from "./cloro";
 import { dataforseo, modelSearch } from "./dataforseo";
 import { litescrape as litescrapeProvider } from "./litescrape";
+import { scrappa as scrappaProvider } from "./scrappa";
 
 export type AiReservation = SearchHold & {
   /** Absent on reservations checkpointed under delivery-based billing. */
@@ -117,6 +118,7 @@ const providers: Partial<Record<SearchProvider, AiSearchProvider>> = {
     poll: readCloroAnswer,
   },
   litescrape: litescrapeProvider,
+  scrappa: scrappaProvider,
 };
 
 /** A provider with no adapter (or one not registered) cannot serve a saved task. */

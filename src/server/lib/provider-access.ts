@@ -5,6 +5,7 @@ import {
   integrationStatus,
 } from "@every-app/sdk/server";
 import { isEveryAppAuthMode } from "@/lib/auth-mode";
+import type { AiEngine } from "@/shared/ai-visibility";
 import { AppError } from "@/server/lib/errors";
 import { createTregDataforseoFetch } from "@/server/lib/dataforseo/treg";
 import { gatewayCallFor } from "@/server/lib/gateway-attribution";
@@ -155,6 +156,63 @@ export async function getScrappaFetch(): Promise<typeof fetch | null> {
 /** Whether Scrappa is configured for this deployment. */
 export async function hasScrappaAccess(): Promise<boolean> {
   return Boolean(await getOptionalEnvValue("SCRAPPA_API_KEY"));
+}
+
+/**
+ * AI visibility engine matrix. LiteScrape, the existing provider, is the
+ * default for its four engines; Scrappa's llm-answers/multi serves those plus
+ * Naver and Brave, and one call can collect several engines for one prompt.
+ */
+export const LITESCRAPE_AI_VISIBILITY_ENGINES = [
+  "chatgpt",
+  "gemini",
+  "google_ai_overview",
+  "google_ai_mode",
+] as const;
+
+export const SCRAPPA_AI_VISIBILITY_ENGINES = [
+  "chatgpt",
+  "gemini",
+  "google_ai_mode",
+  "google_ai_overview",
+  "naver",
+  "brave",
+] as const;
+
+export type AiVisibilityRoutedEngine =
+  | (typeof LITESCRAPE_AI_VISIBILITY_ENGINES)[number]
+  | (typeof SCRAPPA_AI_VISIBILITY_ENGINES)[number];
+
+export type AiVisibilityEngineRoute = "litescrape" | "scrappa";
+
+/** Scrappa's llm-answers path is opt-in with AI_VISIBILITY_PROVIDER=scrappa. */
+export async function scrappaLlmAnswersEnabled(): Promise<boolean> {
+  if (!(await hasScrappaAccess())) return false;
+  const provider = (await getOptionalEnvValue("AI_VISIBILITY_PROVIDER"))
+    ?.trim()
+    .toLowerCase();
+  return provider === "scrappa";
+}
+
+/**
+ * Which AI visibility provider serves an engine. AI_VISIBILITY_PROVIDER=scrappa
+ * moves every engine Scrappa serves to Scrappa; otherwise LiteScrape stays the
+ * default for its four engines and Scrappa is the per-engine fallback for
+ * Naver and Brave when its key is set. An engine neither serves (Claude,
+ * Perplexity, unknown names) returns null so callers fail explicitly instead
+ * of falling back silently.
+ */
+export async function aiVisibilityEngineProvider(
+  engine: AiVisibilityRoutedEngine | AiEngine,
+): Promise<AiVisibilityEngineRoute | null> {
+  const litescrape = LITESCRAPE_AI_VISIBILITY_ENGINES as readonly string[];
+  const scrappa = SCRAPPA_AI_VISIBILITY_ENGINES as readonly string[];
+  if (!litescrape.includes(engine) && !scrappa.includes(engine)) return null;
+  if (await scrappaLlmAnswersEnabled()) {
+    return scrappa.includes(engine) ? "scrappa" : null;
+  }
+  if (litescrape.includes(engine)) return "litescrape";
+  return (await hasScrappaAccess()) ? "scrappa" : null;
 }
 
 const KEY_ENV: Record<OpenSeoProvider, string> = {

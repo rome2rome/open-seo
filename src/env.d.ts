@@ -156,7 +156,7 @@ declare namespace Cloudflare {
     LITESCRAPE_API_KEY?: string;
     SCRAPPA_API_KEY?: string;
     SERP_PROVIDER?: "dataforseo" | "cloro" | "litescrape";
-    AI_VISIBILITY_PROVIDER?: "dataforseo" | "cloro" | "litescrape";
+    AI_VISIBILITY_PROVIDER?: "dataforseo" | "cloro" | "litescrape" | "scrappa";
     BACKLINKS_PROVIDER?: "dataforseo" | "scrappa";
     KEYWORD_VOLUME_PROVIDER?: "dataforseo" | "scrappa";
     LOCAL_RANK_WORKFLOW: Workflow<
