@@ -14,6 +14,7 @@ import {
   type Activity,
 } from "@/types/schemas/agent";
 import { AgentRepository } from "./AgentRepository";
+import { createActionPlanTools } from "./actionPlanTools";
 import { skills } from "./skills";
 
 // MCP also marks paid lookups as non-read-only because they spend credits.
@@ -313,6 +314,13 @@ export function createAgentTools(
     },
     { aliases: false },
   );
+  // Atlas Agent action-plan tools (docs/searchatlas/feature-map.md §Atlas
+  // Agent, §NEXT). Registered after the catalog so the agent versions of
+  // audit_top_fixes and content_brief replace the MCP ones in chat: they keep
+  // the current project implicit and default to its latest audit.
+  const actionPlan = createActionPlanTools(projectId);
+  Object.assign(tools, actionPlan.tools);
+  for (const [name, action] of actionPlan.actions) actions.set(name, action);
   return {
     tools,
     actions,

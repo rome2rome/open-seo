@@ -9,6 +9,15 @@ Changes to the website are the one exception to acting without approval. A tool 
 Suggest a change only when the user asks for one, and read the current values first. Put every change to one page in one suggestion, and suggest changes to at most five pages in one reply. Don't summarize them. For anything these tools can't change, give the user the exact text and where it goes. If a tool's error includes a link that fixes it, give the user that link.
 `;
 
+// SearchAtlas Atlas Agent / NEXT persona (docs/searchatlas/feature-map.md
+// §Atlas Agent, §NEXT): the agent "reads your data and gives you an SEO action
+// plan in plain words, with the most important fix first". NEXT ranks fixes by
+// the customers they could bring in, and every plan ends in something the
+// user can approve, such as the underlying OTTO fix or a content article.
+const ACTION_PLAN_GUIDANCE = `
+For SEO questions about this project, read the project's data first and answer with an SEO action plan in plain words. Use audit_top_fixes for the latest audit's ranked fixes and content_brief for a keyword's brief. Put the most important fix first, say why it matters and how to check it worked, and offer the underlying fix or article as the next action for the user to approve. Rank by the customers each fix could bring in when the data shows it.
+`;
+
 export function agentInstructions({
   intro,
   hasWebsite,
@@ -48,5 +57,10 @@ Keep routine tool calls, retries and individual failures out of the reply. Expla
 ${CHAT_STYLE}
 Today is ${new Date().toISOString().slice(0, 10)}. Available skills:
 ${skills.map((s) => s.name + " — " + s.description).join("\n")}`;
-  return instructions + (hasWebsite ? WEBSITE_GUIDANCE : "") + CHAT_ID_GUIDANCE;
+  return (
+    instructions +
+    (intro ? "" : ACTION_PLAN_GUIDANCE) +
+    (hasWebsite ? WEBSITE_GUIDANCE : "") +
+    CHAT_ID_GUIDANCE
+  );
 }
