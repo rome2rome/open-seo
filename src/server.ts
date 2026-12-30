@@ -179,6 +179,12 @@ async function handleAppRequest(
     );
   }
 
+  if (pathname === "/api/audit/fix-pack/download") {
+    return import("@/server/features/audit/services/fixPackExport").then(
+      ({ handleFixPackDownload }) => handleFixPackDownload(publicRequest),
+    );
+  }
+
   if (isHostedAuthMode(authMode) && pathname === AUTUMN_WEBHOOK_PATH) {
     return handleAutumnWebhookRequest(publicRequest);
   }

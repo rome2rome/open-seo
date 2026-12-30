@@ -100,6 +100,14 @@ export const getAuditIssuesSchema = z.object({
   pageSize: z.number().int().positive().max(AUDIT_ROWS_MAX_PAGE_SIZE),
 });
 
+export const exportAuditFixPackSchema = z.object({
+  projectId: z.string().min(1),
+  auditId: z.string().min(1),
+  format: z.enum(["markdown", "json"]).default("markdown"),
+});
+
+export type ExportAuditFixPackInput = z.output<typeof exportAuditFixPackSchema>;
+
 export const getAuditHistorySchema = z.object({
   projectId: z.string().min(1),
 });

@@ -6,17 +6,20 @@ import {
 import { isAuditRenderingAllowed } from "@/server/lib/audit/rendering-policy";
 import { CrawlerCredentialService } from "@/server/features/audit/services/CrawlerCredentialService";
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { waitUntil } from "cloudflare:workers";
 import { requireOrgPermission } from "@/server/auth/org-gate";
 import { AuditService } from "@/server/features/audit/services/AuditService";
 import { AuditResultsService } from "@/server/features/audit/services/AuditResultsService";
 import { captureServerEvent } from "@/server/lib/posthog";
+import { getPublicOrigin } from "@/server/mcp/public-origin";
 import {
   requireProjectContext,
   requireProjectRead,
 } from "@/serverFunctions/middleware";
 import {
   deleteAuditSchema,
+  exportAuditFixPackSchema,
   getAuditHistorySchema,
   getAuditIssuesSchema,
   getAuditPagesSchema,
@@ -156,3 +159,13 @@ export const saveAuditSchedule = createServerFn({ method: "POST" })
     await saveSchedule(context, data);
     return { success: true };
   });
+
+export const exportAuditFixPack = createServerFn({ method: "POST" })
+  .middleware(requireProjectRead)
+  .validator(exportAuditFixPackSchema)
+  .handler(({ data, context }) =>
+    AuditResultsService.exportFixPack(
+      { ...data, projectId: context.projectId },
+      getPublicOrigin(getRequest()),
+    ),
+  );
