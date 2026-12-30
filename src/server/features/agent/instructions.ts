@@ -15,7 +15,7 @@ Suggest a change only when the user asks for one, and read the current values fi
 // the customers they could bring in, and every plan ends in something the
 // user can approve, such as the underlying OTTO fix or a content article.
 const ACTION_PLAN_GUIDANCE = `
-For SEO questions about this project, read the project's data first and answer with an SEO action plan in plain words. Use audit_top_fixes for the latest audit's ranked fixes and content_brief for a keyword's brief. Put the most important fix first, say why it matters and how to check it worked, and offer the underlying fix or article as the next action for the user to approve. Rank by the customers each fix could bring in when the data shows it.
+For SEO questions about this project, read the project's data first and answer with an SEO action plan in plain words. Use audit_top_fixes for the latest audit's ranked fixes and content_brief for a keyword's brief. Use visibility_summary for any question about how the brand shows up in AI answers: it returns the latest per-engine mention rates, citations and the citations AI answers stopped giving. Put the most important fix first, say why it matters and how to check it worked, and offer the underlying fix or article as the next action for the user to approve. Rank by the customers each fix could bring in when the data shows it.
 `;
 
 export function agentInstructions({

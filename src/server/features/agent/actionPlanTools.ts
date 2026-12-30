@@ -19,7 +19,6 @@
  */
 import { tool, type ToolSet } from "ai";
 import { z } from "zod";
-import type { Activity } from "@/types/schemas/agent";
 import {
   billResearchSpend,
   type ResearchSpend,
@@ -40,12 +39,16 @@ import {
 } from "@/server/features/content/briefs";
 import { createContentSerpSource } from "@/server/features/content/serpSource";
 import { ProjectService } from "@/server/features/projects/services/ProjectService";
-import { AppError, asAppError } from "@/server/lib/errors";
-import { buildBillingCustomer, type ToolContext } from "@/server/mcp/context";
+import { AppError } from "@/server/lib/errors";
+import { buildBillingCustomer } from "@/server/mcp/context";
 import { buildDashboardUrl } from "@/server/mcp/urls";
 import { getIssueDescriptor } from "@/shared/audit-issues";
 import { AuditStatus } from "@/shared/audit-status";
 import { AUDIT_ROWS_MAX_PAGE_SIZE } from "@/types/schemas/audit";
+import { failureText, type ActionPlanTool } from "./actionPlanSupport";
+import { createVisibilitySummaryTool } from "./visibilitySummaryTool";
+
+export type { ActionPlanTool } from "./actionPlanSupport";
 
 const DEFAULT_FIX_LIMIT = 10;
 const MAX_FIX_LIMIT = 100;
@@ -53,30 +56,6 @@ const UNEXPECTED_FIX_FAILURE =
   "The audit fixes couldn't be loaded. Do not retry this call automatically.";
 const UNEXPECTED_BRIEF_FAILURE =
   "The content brief couldn't be built. Do not retry this call automatically.";
-
-/** Mirrors `AgentTool` in tools.ts; kept local to avoid a module cycle. */
-export type ActionPlanTool = {
-  detail?: (input: unknown) => string | undefined;
-  title: string;
-  changesProject?: boolean;
-  run: (
-    input: unknown,
-    context: ToolContext,
-    activity: Activity,
-  ) => Promise<{
-    text: string;
-    images: { data: string; mimeType: string }[];
-  }>;
-};
-
-/** Tool error text the agent can read and act on, never a thrown failure. */
-function failureText(error: unknown, fallback: string): string {
-  if (error instanceof z.ZodError) {
-    const issues = error.issues.map((issue) => issue.message).join("; ");
-    return `The tool input was invalid: ${issues}. Check the input schema.`;
-  }
-  return asAppError(error)?.message ?? fallback;
-}
 
 // ─── audit_top_fixes ────────────────────────────────────────────────────────
 
@@ -340,6 +319,10 @@ export function createActionPlanTools(projectId: string) {
       }
     },
   });
+
+  const visibility = createVisibilitySummaryTool(projectId);
+  Object.assign(tools, visibility.tools);
+  for (const [name, action] of visibility.actions) actions.set(name, action);
 
   return { tools, actions };
 }
