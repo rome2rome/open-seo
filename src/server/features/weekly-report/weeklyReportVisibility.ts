@@ -7,7 +7,7 @@ import {
   citationWinback,
   type WinbackCitation,
   type WinbackRun,
-} from "@/server/features/ai-visibility/services/aiVisibilityWinback";
+} from "@/shared/aiVisibilityWinback";
 import { AI_ENGINE_LABELS, type AiTrend } from "@/shared/ai-visibility";
 import { metricDelta, plural, sign, type Delta } from "./weeklyReportFormat";
 

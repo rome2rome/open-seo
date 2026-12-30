@@ -20,7 +20,7 @@ import {
   engineLabel,
   summarizeEngineMatrix,
   type WinbackRun,
-} from "@/server/features/ai-visibility/services/aiVisibilityWinback";
+} from "@/shared/aiVisibilityWinback";
 import type { AiObservationRow, AiSourceRow } from "@/shared/ai-visibility";
 
 const tabs = PROMPT_TRACKING_TABS.map((item) => item.value);

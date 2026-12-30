@@ -27,7 +27,7 @@ import {
   type EngineMatrixRow,
   type WinbackCitation,
   type WinbackRun,
-} from "@/server/features/ai-visibility/services/aiVisibilityWinback";
+} from "@/shared/aiVisibilityWinback";
 import type { ToolContext } from "@/server/mcp/context";
 import { buildDashboardUrl } from "@/server/mcp/urls";
 import type {
