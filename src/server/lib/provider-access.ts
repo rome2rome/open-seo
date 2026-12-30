@@ -135,6 +135,17 @@ export async function hasCloroAccess(): Promise<boolean> {
   return Boolean(await getOptionalEnvValue("CLORO_API_KEY"));
 }
 
+/** A fetch that reaches LiteScrape authenticated, or null without a key. */
+export async function getLitescrapeFetch(): Promise<typeof fetch | null> {
+  const apiKey = await getOptionalEnvValue("LITESCRAPE_API_KEY");
+  return apiKey ? withHeader("Authorization", `Bearer ${apiKey}`) : null;
+}
+
+/** Whether LiteScrape is configured for this deployment. */
+export async function hasLitescrapeAccess(): Promise<boolean> {
+  return Boolean(await getOptionalEnvValue("LITESCRAPE_API_KEY"));
+}
+
 const KEY_ENV: Record<OpenSeoProvider, string> = {
   dataforseo: "DATAFORSEO_API_KEY",
   context: "CONTEXT_API_KEY",

@@ -1,6 +1,6 @@
 import { AppError } from "@/server/lib/errors";
 
-export type SearchProvider = "cloro" | "dataforseo";
+export type SearchProvider = "cloro" | "dataforseo" | "litescrape";
 
 /** Preserve request-level spend separately from a billed task failure. */
 export function withReportedCharge(error: AppError, costUsd: number) {
@@ -22,6 +22,7 @@ export enum ChargeAt {
 export const queuedChargeAt: Record<SearchProvider, ChargeAt> = {
   dataforseo: ChargeAt.Submission,
   cloro: ChargeAt.Completion,
+  litescrape: ChargeAt.Submission,
 };
 
 export interface TerminalSearchCost {

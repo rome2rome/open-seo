@@ -108,7 +108,7 @@ export interface AiSearchProvider {
   poll: (task: AiPendingTask) => Promise<Poll>;
 }
 
-const providers: Record<SearchProvider, AiSearchProvider> = {
+const providers: Partial<Record<SearchProvider, AiSearchProvider>> = {
   dataforseo,
   cloro: {
     live: cloroLiveAnswers,
@@ -116,6 +116,18 @@ const providers: Record<SearchProvider, AiSearchProvider> = {
     poll: readCloroAnswer,
   },
 };
+
+/** AI visibility has no LiteScrape adapter: a task saved under another provider is a bug. */
+function aiProviderFor(provider: SearchProvider): AiSearchProvider {
+  const adapter = providers[provider];
+  if (!adapter) {
+    throw new AppError(
+      "INTERNAL_ERROR",
+      `AI visibility provider "${provider}" is not configured.`,
+    );
+  }
+  return adapter;
+}
 
 const waitBeforeRetry = () =>
   new Promise((resolve) => setTimeout(resolve, 3000));
@@ -266,7 +278,7 @@ export async function searchLive(
   if (Array.isArray(batch)) {
     let results: PromiseSettledResult<Answer>[];
     try {
-      results = await providers[provider].live(
+      results = await aiProviderFor(provider).live(
         customer,
         market,
         batch,
@@ -331,7 +343,7 @@ export async function submitSearch(
   let hold: AiReservation | null = null;
   let postedCostUsd = 0;
   try {
-    const result = await providers[provider].submit(
+    const result = await aiProviderFor(provider).submit(
       customer,
       market,
       { ...batch, reservation },
@@ -405,7 +417,7 @@ export async function pollSearch(
   const provider = task.provider ?? "dataforseo";
   const context = { runId, provider, attempt: task.attempts };
   try {
-    const result = await providers[provider].poll(task);
+    const result = await aiProviderFor(provider).poll(task);
     if (
       result.status === "failed" &&
       stage !== "cost" &&

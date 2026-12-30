@@ -22,6 +22,19 @@ import { fetchLiveSerp } from "./dataforseo/serp";
 import { DataforseoChargedTaskError } from "./dataforseo/envelope";
 import { AppError } from "./errors";
 import { chooseSerpProvider, type SerpProvider } from "./serp-provider";
+import { fetchLitescrapeLiveSerp } from "./litescrape/serp";
+import { fetchLitescrapeLiveSerpsBatch } from "./litescrape/metered";
+import {
+  hasLitescrapeAccess,
+} from "./provider-access";
+import { getOptionalEnvValue } from "./runtime-env";
+
+/**
+ * Providers that serve live organic SERP *research* reads. Rank checks keep
+ * their own queue-based providers (DataForSEO, Cloro): LiteScrape has no
+ * task queue here and is opt-in for research with SERP_PROVIDER=litescrape.
+ */
+type ResearchProvider = SerpProvider | "litescrape";
 import { supportsCloroSerp } from "./serp-results";
 
 type Billed = (costUsd: number) => void;
@@ -71,14 +84,47 @@ const providers = {
   },
 } satisfies Record<SerpProvider, OrganicSerps>;
 
+/** Live research adapters, including the opt-in LiteScrape one. */
+const researchProviders = {
+  ...providers,
+  litescrape: {
+    live: (query: SerpQuery) => fetchLitescrapeLiveSerp(query),
+    // LiteScrape retries 429/5xx internally; one outer retry covers a stall.
+    liveRetries: 1,
+    keywords: (customer, queries, onBilled) =>
+      fetchLitescrapeLiveSerpsBatch(customer, queries, onBilled),
+  },
+} satisfies Record<
+  ResearchProvider,
+  Pick<OrganicSerps, "live" | "liveRetries" | "keywords">
+>;
+
+/**
+ * LiteScrape serves research reads when self-hosted config asks for it
+ * (SERP_PROVIDER=litescrape with LITESCRAPE_API_KEY set); everything else
+ * falls through to the hosted rollout / Cloro selection.
+ */
+async function chooseResearchProvider(options?: {
+  locationCode?: number;
+  depth?: number;
+}): Promise<ResearchProvider> {
+  if (await hasLitescrapeAccess()) {
+    const configured = (await getOptionalEnvValue("SERP_PROVIDER"))
+      ?.trim()
+      .toLowerCase();
+    if (configured === "litescrape") return "litescrape";
+  }
+  return chooseSerpProvider(options);
+}
+
 /** Website research settles all attempts together, including billed task failures. */
 export async function researchSerp(
   query: SerpQuery,
-  onBilled: (provider: SerpProvider, costUsd: number) => void,
+  onBilled: (provider: ResearchProvider, costUsd: number) => void,
   signal?: AbortSignal,
 ) {
-  const provider = await chooseSerpProvider(query);
-  const adapter = providers[provider];
+  const provider = await chooseResearchProvider(query);
+  const adapter = researchProviders[provider];
   for (let attempt = 1; ; attempt++) {
     try {
       const response = await adapter.live(query, signal);
@@ -107,20 +153,21 @@ export async function keywordSerps(
   customer: BillingCustomerContext,
   onBilled?: Billed,
 ) {
-  const selected = await chooseSerpProvider();
+  const selected = await chooseResearchProvider();
   return {
     post: (queries: SerpTaskQuery[]) =>
       providers.dataforseo.keywords(customer, queries, onBilled),
     live:
-      selected === "cloro"
-        ? {
+      selected === "dataforseo"
+        ? undefined
+        : {
             supports: (query: SerpTaskQuery) =>
               !query.finalUrls &&
-              supportsCloroSerp(query.locationCode, query.depth),
+              (selected === "litescrape" ||
+                supportsCloroSerp(query.locationCode, query.depth)),
             fetch: (queries: SerpTaskQuery[]) =>
-              providers[selected].keywords(customer, queries, onBilled),
-          }
-        : undefined,
+              researchProviders[selected].keywords(customer, queries, onBilled),
+          },
     collect: fetchSerpTaskResult,
   };
 }

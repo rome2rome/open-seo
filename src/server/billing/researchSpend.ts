@@ -20,7 +20,7 @@ import type { CreditFeature } from "@/shared/billing-credit-features";
 import { errorCodeSchema } from "@/shared/error-codes";
 
 export type ResearchSpend = {
-  provider: "openrouter" | "dataforseo" | "context" | "cloro";
+  provider: "openrouter" | "dataforseo" | "context" | "cloro" | "litescrape";
   creditFeature: CreditFeature;
   operation: string;
   costUsd: number;
