@@ -1791,3 +1791,114 @@
 .o-area-audit-pop .o-exclude .o-pop-hint {
   padding-left: 10px;
 }
+
+/* ═══════════════ OTTO Recommendations ═══════════════ */
+.o-area-audit .o-rec {
+  padding-bottom: 16px;
+}
+.o-area-audit .o-rec-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px var(--o-pad) 12px;
+}
+.o-area-audit .o-rec-heading {
+  font-size: var(--o-t-md);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.o-area-audit .o-rec-sub {
+  margin-top: 2px;
+  max-width: 680px;
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+}
+.o-area-audit .o-rec-list {
+  margin: 0;
+  padding: 0 var(--o-pad);
+  list-style: none;
+}
+.o-area-audit .o-rec-group {
+  padding: 16px 0 18px;
+  box-shadow: inset 0 1px 0 var(--o-line);
+}
+.o-area-audit .o-rec-group-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.o-area-audit .o-prio {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--o-r-xs);
+  background: var(--o-fill);
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.o-area-audit .o-prio[data-priority="1"] {
+  background: var(--o-bad-tint);
+  color: var(--o-bad);
+}
+.o-area-audit .o-prio[data-priority="2"] {
+  background: var(--o-warn-tint);
+  color: var(--o-warn);
+}
+.o-area-audit .o-prio[data-priority="3"] {
+  background: var(--o-info-tint);
+  color: var(--o-ink-2);
+}
+.o-area-audit .o-rec-count,
+.o-area-audit .o-rec-when {
+  color: var(--o-ink-3);
+  font-size: var(--o-t-xs);
+}
+.o-area-audit .o-rec-title {
+  margin-top: 8px;
+  font-size: var(--o-t-md);
+  font-weight: 600;
+}
+.o-area-audit .o-rec-instruction {
+  margin-top: 4px;
+  max-width: 720px;
+  color: var(--o-ink-2);
+  font-size: var(--o-t-sm);
+}
+.o-area-audit .o-rec-fixes {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  box-shadow: inset 0 1px 0 var(--o-line);
+}
+.o-area-audit .o-rec-fixes li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-height: 44px;
+  padding: 8px 0;
+}
+.o-area-audit .o-rec-fixes li + li {
+  box-shadow: inset 0 1px 0 var(--o-line);
+}
+.o-area-audit .o-rec-fixes .o-url-main {
+  flex: 1 1 260px;
+}
+.o-area-audit .o-rec-value {
+  flex: 0 1 auto;
+  max-width: min(100%, 460px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.o-area-audit .o-rec-none {
+  color: var(--o-ink-3);
+  font-size: var(--o-t-xs);
+}

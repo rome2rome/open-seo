@@ -99,6 +99,15 @@ function fixPackFilename(runId: string, format: FixPackFormat): string {
   return `fix-pack-${safeId}.${format === "json" ? "json" : "md"}`;
 }
 
+/** The audit run's ranked fix pack for the OTTO Recommendations view. */
+export async function getFixPack(
+  auditId: string,
+  projectId: string,
+): Promise<FixPack> {
+  const audit = await requireAudit(auditId, projectId);
+  return loadFixPack(audit.id);
+}
+
 /** Returns the signed download link the client opens for a fix pack. */
 export async function exportFixPack(
   input: ExportAuditFixPackInput,

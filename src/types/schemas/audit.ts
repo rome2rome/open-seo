@@ -100,6 +100,11 @@ export const getAuditIssuesSchema = z.object({
   pageSize: z.number().int().positive().max(AUDIT_ROWS_MAX_PAGE_SIZE),
 });
 
+export const getAuditFixPackSchema = z.object({
+  projectId: z.string().min(1),
+  auditId: z.string().min(1),
+});
+
 export const exportAuditFixPackSchema = z.object({
   projectId: z.string().min(1),
   auditId: z.string().min(1),
@@ -124,7 +129,12 @@ export const getCrawlProgressSchema = z.object({
 
 // ─── URL search params schema for /p/$projectId/audit ────────────────────────
 
-const auditTabs = ["issues", "pages", "performance"] as const;
+const auditTabs = [
+  "issues",
+  "recommendations",
+  "pages",
+  "performance",
+] as const;
 
 export const auditSearchSchema = z.object({
   auditId: z.string().optional().catch(undefined),

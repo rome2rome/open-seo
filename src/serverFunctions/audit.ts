@@ -20,6 +20,7 @@ import {
 import {
   deleteAuditSchema,
   exportAuditFixPackSchema,
+  getAuditFixPackSchema,
   getAuditHistorySchema,
   getAuditIssuesSchema,
   getAuditPagesSchema,
@@ -158,6 +159,13 @@ export const saveAuditSchedule = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await saveSchedule(context, data);
     return { success: true };
+  });
+
+export const getAuditFixPack = createServerFn({ method: "POST" })
+  .middleware(requireProjectRead)
+  .validator(getAuditFixPackSchema)
+  .handler(async ({ data, context }) => {
+    return AuditResultsService.getFixPack(data.auditId, context.projectId);
   });
 
 export const exportAuditFixPack = createServerFn({ method: "POST" })

@@ -7,7 +7,7 @@ import {
 } from "@/server/features/audit/repositories/auditResultsQueries";
 import { AppError } from "@/server/lib/errors";
 import { parseAuditConfig } from "@/server/lib/audit/types";
-import { exportFixPack } from "./fixPackExport";
+import { exportFixPack, getFixPack } from "./fixPackExport";
 import type { PageFetchClass } from "@/shared/audit-fetch-class";
 import type {
   getAuditIssuesSchema,
@@ -137,4 +137,5 @@ export const AuditResultsService = {
   getPages,
   getIssues,
   exportFixPack,
+  getFixPack,
 } as const;

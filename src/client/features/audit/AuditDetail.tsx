@@ -40,7 +40,7 @@ import { AuditStatusLabel, errorText } from "@/client/features/audit/display";
 import { SUPPORT_EMAIL } from "@/client/lib/support";
 import { AuditStatus } from "@/shared/audit-status";
 
-type AuditTab = "issues" | "pages" | "performance";
+type AuditTab = "issues" | "recommendations" | "pages" | "performance";
 type StatusData = Awaited<ReturnType<typeof getAuditStatus>>;
 
 export function AuditDetail({

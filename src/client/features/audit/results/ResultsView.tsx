@@ -15,9 +15,10 @@ import { Notices } from "@/client/features/audit/results/Notices";
 import { Overview } from "@/client/features/audit/results/Overview";
 import { PagesTable } from "@/client/features/audit/results/PagesTable";
 import { PerformanceTable } from "@/client/features/audit/results/PerformanceTable";
+import { OttoRecommendationsView } from "@/client/features/audit/results/OttoRecommendationsView";
 import { AuditExportMenu } from "@/client/features/audit/display";
 
-type ResultsTab = "issues" | "pages" | "performance";
+type ResultsTab = "issues" | "recommendations" | "pages" | "performance";
 
 /**
  * A finished audit: what matters first (issues by severity, pages, speed),
@@ -52,9 +53,11 @@ export function ResultsView({
   );
   const hasPerformance = lighthouse.length > 0;
   const activeTab: ResultsTab =
-    tab === "pages" || (tab === "performance" && hasPerformance)
-      ? tab
-      : "issues";
+    tab === "recommendations"
+      ? "recommendations"
+      : tab === "pages" || (tab === "performance" && hasPerformance)
+        ? tab
+        : "issues";
 
   const showPage = (url: string) => {
     onTabChange("issues");
@@ -80,6 +83,10 @@ export function ResultsView({
                 label: <TabLabel name="Issues" count={data.issueCount} />,
               },
               {
+                value: "recommendations",
+                label: <span className="o-tab-l">OTTO Recommendations</span>,
+              },
+              {
                 value: "pages",
                 label: <TabLabel name="Pages" count={data.pageCount} />,
               },
@@ -96,18 +103,26 @@ export function ResultsView({
             ]}
           />
           <span className="o-grow" />
-          <ResultsExport
-            tab={activeTab}
-            data={data}
-            onExport={(format) => {
-              if (activeTab === "performance")
-                exportPerformance(lighthouse, format);
-              else if (activeTab === "issues") exportIssues(auditRef, format);
-              else exportPages(auditRef, format);
-            }}
-          />
+          {activeTab === "recommendations" ? null : (
+            <ResultsExport
+              tab={activeTab}
+              data={data}
+              onExport={(format) => {
+                if (activeTab === "performance")
+                  exportPerformance(lighthouse, format);
+                else if (activeTab === "issues") exportIssues(auditRef, format);
+                else exportPages(auditRef, format);
+              }}
+            />
+          )}
         </header>
-        {activeTab === "issues" ? (
+        {activeTab === "recommendations" ? (
+          <OttoRecommendationsView
+            projectId={projectId}
+            auditId={audit.id}
+            canonicalHost={data.canonicalHost}
+          />
+        ) : activeTab === "issues" ? (
           <IssuesView
             auditRef={auditRef}
             groups={groups}
