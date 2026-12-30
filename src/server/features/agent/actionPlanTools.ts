@@ -13,8 +13,9 @@
  * implicit and no ID comes from the model. They replace the MCP-registered
  * `audit_top_fixes` and `content_brief` tools inside chat; MCP clients keep
  * the catalog versions. Fixes come from `buildFixPack` (OTTO), and briefs
- * from `generateContentBrief` through the same production SERP wiring as
- * `src/serverFunctions/content.ts` (researchSerp + billResearchSpend).
+ * from `generateContentBrief` through the shared content SERP source
+ * (`createContentSerpSource`, same production wiring as
+ * `src/serverFunctions/content.ts`).
  */
 import { tool, type ToolSet } from "ai";
 import { z } from "zod";
@@ -36,23 +37,16 @@ import {
 import {
   generateContentBrief,
   type ContentBriefResult,
-  type SerpSource,
 } from "@/server/features/content/briefs";
+import { createContentSerpSource } from "@/server/features/content/serpSource";
 import { ProjectService } from "@/server/features/projects/services/ProjectService";
 import { AppError, asAppError } from "@/server/lib/errors";
-import { researchSerp } from "@/server/lib/organic-serps";
 import { buildBillingCustomer, type ToolContext } from "@/server/mcp/context";
 import { buildDashboardUrl } from "@/server/mcp/urls";
 import { getIssueDescriptor } from "@/shared/audit-issues";
 import { AuditStatus } from "@/shared/audit-status";
-import {
-  isSupportedLanguageCode,
-  resolveMarket,
-} from "@/shared/keyword-locations";
 import { AUDIT_ROWS_MAX_PAGE_SIZE } from "@/types/schemas/audit";
 
-const SERP_TIMEOUT_MS = 30_000;
-const MAX_SERP_DEPTH = 10;
 const DEFAULT_FIX_LIMIT = 10;
 const MAX_FIX_LIMIT = 100;
 const UNEXPECTED_FIX_FAILURE =
@@ -173,57 +167,6 @@ const contentBriefInput = z.object({
 });
 
 // ─── content_brief ──────────────────────────────────────────────────────────
-
-/** Primary subtag of a locale ("bg-BG" → "bg") when the SERP accepts it. */
-function localeLanguageCode(locale: string | null | undefined): string | null {
-  if (!locale) return null;
-  const primary = locale.trim().split(/[-_]/)[0]?.toLowerCase();
-  return primary && isSupportedLanguageCode(primary) ? primary : null;
-}
-
-/**
- * Production SERP source for the brief, matching `content.ts`: the project's
- * market (or the locale's language), live top-organic research, and each
- * billed read recorded as `content_brief` spend.
- */
-function contentSerpSource(options: {
-  project: { locationCode: number; languageCode: string };
-  locale: string | null;
-  spend: ResearchSpend[];
-}): SerpSource {
-  const languageCode =
-    localeLanguageCode(options.locale) ?? options.project.languageCode;
-  const market = resolveMarket({ languageCode }, options.project);
-  return {
-    async fetchTopResults({ keyword, limit }) {
-      const items = await researchSerp(
-        {
-          keyword,
-          locationCode: market.locationCode,
-          languageCode: market.languageCode,
-          depth: Math.min(limit, MAX_SERP_DEPTH),
-        },
-        (provider, costUsd) => {
-          if (costUsd > 0)
-            options.spend.push({
-              provider,
-              creditFeature: "keyword_research",
-              operation: "content_brief",
-              costUsd,
-            });
-        },
-        AbortSignal.timeout(SERP_TIMEOUT_MS),
-      );
-      return items.slice(0, limit).map((item) => ({
-        position: item.rank_group ?? item.rank_absolute ?? null,
-        title: item.title ?? null,
-        link: item.url ?? null,
-        displayed_link: item.breadcrumb ?? null,
-        snippet: item.description ?? null,
-      }));
-    },
-  };
-}
 
 function briefText(result: ContentBriefResult): string {
   const { skeleton } = result;
@@ -370,7 +313,9 @@ export function createActionPlanTools(projectId: string) {
             "NOT_FOUND",
             "This project isn't available to you, so no content brief was built.",
           );
-        const source = contentSerpSource({
+        // Same production SERP wiring and per-read `content_brief` spend as
+        // src/serverFunctions/content.ts.
+        const source = createContentSerpSource({
           project,
           locale: locale ?? null,
           spend,

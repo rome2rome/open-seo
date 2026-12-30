@@ -1,10 +1,16 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { expect, it, vi } from "vitest";
 import { TurnStatus } from "@/types/schemas/agent";
+import {
+  buildActionPlan,
+  renderActionPlanBlock,
+} from "@/shared/agentActionPlan";
 import { Conversation } from "./Conversation";
 
 vi.mock("@/serverFunctions/agent", () => ({}));
+vi.mock("@/serverFunctions/audit", () => ({ exportAuditFixPack: vi.fn() }));
 
 it("shows only saved report cards below the response when progress is collapsed", () => {
   const sources = { title: "Get AI visibility sources", url: "/sources" };
@@ -89,4 +95,63 @@ it("offers to continue a partial answer only when sending is available", () => {
   expect(blocked).toContain(turn.answer);
   expect(blocked).not.toContain("Continue");
   expect(render(vi.fn())).toContain("Continue");
+});
+
+it("renders a structured action plan under the reply, most important fix first", () => {
+  const plan = buildActionPlan({
+    auditId: "audit_1",
+    total: 2,
+    fixes: [
+      {
+        pageUrl: "https://shop.example/",
+        issueType: "missing-title",
+        priority: 1,
+        severity: "critical",
+        instruction: "Add a unique <title>.",
+        suggestedValue: "Kids Clothing Online | Kids Shop",
+      },
+      {
+        pageUrl: "https://shop.example/sizing",
+        issueType: "missing-meta-description",
+        priority: 2,
+        severity: "warning",
+        instruction: "Add a meta description.",
+        suggestedValue: "Compare kids clothing sizes.",
+      },
+    ],
+  });
+  const html = renderToStaticMarkup(
+    createElement(
+      QueryClientProvider,
+      { client: new QueryClient() },
+      createElement(Conversation, {
+        projectId: "p1",
+        reply: vi.fn(),
+        turns: [
+          {
+            id: crypto.randomUUID(),
+            position: 1,
+            startedAt: null,
+            updatedAt: new Date().toISOString(),
+            question: "Why is my traffic dropping?",
+            answer: `Start with the homepage title.\n\n${renderActionPlanBlock(plan)}`,
+            rating: null,
+            error: "INTERNAL_ERROR",
+            status: TurnStatus.Failed,
+            activity: [],
+          },
+        ],
+      }),
+    ),
+  );
+
+  expect(html).toContain("Action plan");
+  expect(html).toContain("Approve → export fix pack");
+  expect(html).toContain("Why it matters");
+  expect(html).toContain("How to verify it worked");
+  expect(html).not.toContain("action-plan:");
+  expect(html.indexOf("Missing title tag")).toBeGreaterThan(-1);
+  expect(html.indexOf("Missing title tag")).toBeLessThan(
+    html.indexOf("Missing meta description"),
+  );
 });

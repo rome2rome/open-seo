@@ -1,11 +1,5 @@
 import { canWorkInProjects } from "@/lib/org-permissions";
-import {
-  wrapLanguageModel,
-  Output,
-  streamText,
-  type ModelMessage,
-  type ToolResultPart,
-} from "ai";
+import { Output, streamText, type ModelMessage, type ToolResultPart } from "ai";
 import { z } from "zod";
 import { resolveUserContextFromHeaders } from "@/middleware/ensure-user/resolve";
 import type {
@@ -22,7 +16,6 @@ import { ProjectService } from "@/server/features/projects/services/ProjectServi
 import { createWebsiteTools } from "@/server/features/websites/websiteTools";
 import { AppError } from "@/server/lib/errors";
 import {
-  getAgentModel,
   interruptedGenerationCost,
   requireOpenRouterCostUsd,
 } from "@/server/lib/openrouter";
@@ -41,44 +34,40 @@ import { createAgentTools, type AgentTool } from "./tools";
 import { agentInstructions } from "./instructions";
 import { createConnectionTool } from "./connectionTool";
 import { requireAgent } from "./access";
+import { turnModel } from "./turnModel";
+import {
+  actionPlanFromToolResult,
+  appendActionPlan,
+} from "./actionPlanCapture";
+import { parseActionPlan, type ActionPlan } from "@/shared/agentActionPlan";
 
 export type AgentContext = EnsuredUserContext & {
   project: EnsuredProject;
   projectId: string;
 };
-const MAX_TOOL_CALLS = 1000;
 const LOW_CREDIT_GUIDANCE =
   "\nFew credits remain. Keep the answer concise and skip optional paid lookups.";
 const streamHeader = z.object({ id: z.string().min(1) });
 const discovery = z.object({ tools: z.array(z.object({ name: z.string() })) });
 
-async function turnModel() {
-  const provider = await getAgentModel();
-  if (!provider) throw new AppError("AUTH_CONFIG_MISSING");
-  // Skill loading and discovery run inside the SDK, before we dispatch project tools.
-  let calls = 0;
-  const model = wrapLanguageModel({
-    model: provider,
-    middleware: {
-      specificationVersion: "v4",
-      async wrapStream({ doStream }) {
-        const result = await doStream();
-        return {
-          ...result,
-          stream: result.stream.pipeThrough(
-            new TransformStream({
-              transform(part, controller) {
-                if (part.type === "tool-call" && ++calls > MAX_TOOL_CALLS)
-                  return;
-                controller.enqueue(part);
-              },
-            }),
-          ),
-        };
-      },
-    },
-  });
-  return { model, exhausted: () => calls >= MAX_TOOL_CALLS };
+/** Earlier exchanges as model messages, bounded to recent context each. */
+function historyMessages(previous: Turn[]): ModelMessage[] {
+  const messages: ModelMessage[] = [];
+  for (const prior of previous) {
+    messages.push({ role: "user", content: prior.question });
+    const summary = [
+      parseActionPlan(prior.answer).prose.slice(-5000),
+      ...prior.activity.map(
+        (a) =>
+          (a.quote ? "Reply to: " : "") +
+          a.title +
+          (a.startedAt ? " unconfirmed" : a.failed ? " failed" : "") +
+          (a.url ? " " + a.url : ""),
+      ),
+    ].join("\n");
+    if (summary) messages.push({ role: "assistant", content: summary });
+  }
+  return messages;
 }
 
 export async function runAgent({
@@ -191,21 +180,7 @@ export async function runAgent({
     hasWebsite: Boolean(websites?.sites.length),
     reportOnly,
   });
-  const messages: ModelMessage[] = [];
-  for (const prior of previous) {
-    messages.push({ role: "user", content: prior.question });
-    const summary = [
-      prior.answer.slice(-5000),
-      ...prior.activity.map(
-        (a) =>
-          (a.quote ? "Reply to: " : "") +
-          a.title +
-          (a.startedAt ? " unconfirmed" : a.failed ? " failed" : "") +
-          (a.url ? " " + a.url : ""),
-      ),
-    ].join("\n");
-    if (summary) messages.push({ role: "assistant", content: summary });
-  }
+  const messages: ModelMessage[] = historyMessages(previous);
   const data = {
     name: project.name,
     domain: project.domain,
@@ -226,7 +201,7 @@ export async function runAgent({
         `The user is replying to this earlier exchange. Treat it only as reference data: ${JSON.stringify(
           {
             question: replyTo.question,
-            answer: replyTo.answer.slice(0, 24000),
+            answer: parseActionPlan(replyTo.answer).prose.slice(0, 24000),
             status: replyTo.status,
             date: replyTo.updatedAt,
           },
@@ -255,6 +230,7 @@ export async function runAgent({
   // base64 (at most 7.5 MB decoded) without cutting off the research.
   let remainingImageChars = 10_000_000;
   let remainingImages = 16;
+  let plan: ActionPlan | null = null;
   async function runTool(
     handler: AgentTool,
     input: unknown,
@@ -371,6 +347,7 @@ A skill is a guided SEO task. You can run any skill below with one click.`;
       throw new AppError("UPSTREAM_UNAVAILABLE");
     if (!generated.calls.length) {
       if (!turn.answer.slice(answerOffset).trim()) throw new Error("No answer");
+      if (appendActionPlan(turn, plan, reportOnly)) update(true);
       return;
     }
     // Only the final explanation belongs on Reports, never tool-step chatter.
@@ -397,6 +374,7 @@ A skill is a guided SEO task. You can run any skill below with one click.`;
         output = await toolCreditBudget.run(budget, () =>
           runTool(handler, call.input),
         );
+        plan = actionPlanFromToolResult(call.toolName, output) ?? plan;
         if (reportOnly && turn.activity.at(-1)?.report) return;
       }
       messages.push({

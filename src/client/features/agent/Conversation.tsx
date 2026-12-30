@@ -20,6 +20,8 @@ import {
 } from "@/types/schemas/agent";
 import { SkillCard } from "./Skills";
 import { Feedback } from "./Feedback";
+import { ActionPlanCard } from "./ActionPlanCard";
+import { parseActionPlan } from "@/shared/agentActionPlan";
 
 // Few replies have one, and it brings code from the settings page.
 const ConnectionCard = lazy(() => import("./ConnectionCard"));
@@ -79,10 +81,11 @@ function savedReports(turn: Turn) {
 }
 
 function copyReply(turn: Turn) {
+  const { prose } = parseActionPlan(turn.answer);
   const links = Array.from(savedReports(turn).keys()).filter(
-    (url) => !turn.answer.includes(url),
+    (url) => !prose.includes(url),
   );
-  return [chatText(turn.answer), ...links].join("\n\n");
+  return [chatText(prose), ...links].join("\n\n");
 }
 
 function Reports({ turn }: { turn: Turn }) {
@@ -245,6 +248,7 @@ const Exchange = memo(function Exchange({
       ));
   const quote = turn.activity.find((action) => action.quote);
   const skill = turn.activity.find((action) => action.starter)?.starter;
+  const { prose, plan } = parseActionPlan(turn.answer);
   return (
     <article
       className="agent-turn"
@@ -265,7 +269,8 @@ const Exchange = memo(function Exchange({
         </div>
       )}
       <Progress turn={turn} />
-      {turn.answer ? <Answer text={chatText(turn.answer)} /> : null}
+      {prose ? <Answer text={chatText(prose)} /> : null}
+      {plan ? <ActionPlanCard projectId={projectId} plan={plan} /> : null}
       <Reports turn={turn} />
       <Suggestions turn={turn} projectId={projectId} />
       {issue ? (

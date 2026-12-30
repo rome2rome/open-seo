@@ -1144,6 +1144,135 @@
 .agent-goal-suggestions .o-skeleton .o-row {
   height: 44px;
 }
+/* Structured SEO action plan under a reply: ordered fixes, most important
+   first, each with why it matters, how to verify it and an approve export. */
+.agent-plan {
+  --pad: var(--o-pad);
+  margin-top: 12px;
+  background: var(--o-slab);
+  border-radius: var(--o-r-panel);
+  box-shadow:
+    inset 0 1px var(--o-slab-lip),
+    0 0 0 1px var(--o-slab-edge),
+    0 2px 6px -2px var(--o-slab-shade);
+  font-size: var(--o-t-sm);
+  line-height: 20px;
+}
+.agent-plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 16px var(--pad);
+  border-bottom: 1px solid var(--o-line);
+}
+.agent-plan-head h3 {
+  color: var(--o-ink);
+  font-size: var(--o-t-md);
+  font-weight: 600;
+}
+.agent-plan-head p {
+  color: var(--o-ink-2);
+}
+.agent-plan-empty {
+  padding: 16px var(--pad);
+  color: var(--o-ink-2);
+}
+.agent-plan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.agent-plan-item {
+  display: grid;
+  gap: 8px;
+  padding: 16px var(--pad);
+}
+.agent-plan-item + .agent-plan-item {
+  border-top: 1px solid var(--o-line);
+}
+.agent-plan-item-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.agent-plan-rank {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--o-accent-tint);
+  color: var(--o-accent-text);
+  font-size: var(--o-t-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.agent-plan-item-head h4 {
+  color: var(--o-ink);
+  font-size: var(--o-t-sm);
+  font-weight: 600;
+}
+.agent-plan-item-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--o-ink-2);
+  overflow-wrap: anywhere;
+}
+.agent-plan-item-head a:hover {
+  color: var(--o-accent-text);
+}
+.agent-plan-item-head a svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+.agent-plan-url {
+  color: var(--o-ink-2);
+  overflow-wrap: anywhere;
+}
+.agent-plan-meta {
+  color: var(--o-ink-3);
+  font-size: var(--o-t-xs);
+}
+.agent-plan-instruction {
+  color: var(--o-ink);
+}
+.agent-plan-value {
+  justify-self: start;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: var(--o-r-xs);
+  background: var(--o-fill);
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+  overflow-wrap: anywhere;
+}
+.agent-plan-proof {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--o-line);
+}
+.agent-plan-proof dt {
+  color: var(--o-ink-3);
+  font-size: var(--o-t-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.agent-plan-proof dd {
+  color: var(--o-ink-2);
+}
+@media (max-width: 640px) {
+  .agent-plan-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
 @media (max-width: 640px) {
   .agent-search.o-dialog,
   .agent-goal.o-dialog {

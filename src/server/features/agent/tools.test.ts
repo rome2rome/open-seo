@@ -4,10 +4,9 @@ import type * as AuditQueriesModule from "@/server/features/audit/repositories/a
 import type * as OpenRouterModule from "@/server/lib/openrouter";
 import type * as OrganicSerpsModule from "@/server/lib/organic-serps";
 import type * as ResearchSpendModule from "@/server/billing/researchSpend";
+import type * as SerpSourceModule from "@/server/features/content/serpSource";
 import { asSchema } from "ai";
 import { z } from "zod";
-import { AuditTrigger } from "@/shared/audit-schedule";
-import { AuditStatus } from "@/shared/audit-status";
 import { billResearchSpend } from "@/server/billing/researchSpend";
 import {
   listAuditIssues,
@@ -20,6 +19,7 @@ import { researchSerp } from "@/server/lib/organic-serps";
 import { getOpenRouterProvider } from "@/server/lib/openrouter";
 import { makeToolContext } from "@/server/mcp/tools/tool-test-support";
 import { StarterSkill, type Activity } from "@/types/schemas/agent";
+import { COMPLETED_AUDIT } from "./actionPlanFixtures";
 import { createAgentTools } from "./tools";
 
 const auditMocks = vi.hoisted(() => ({
@@ -37,6 +37,9 @@ const billingMocks = vi.hoisted(() => ({
 const openRouterMocks = vi.hoisted(() => ({
   getOpenRouterProvider: vi.fn().mockResolvedValue(null),
   getResearchModel: vi.fn(),
+}));
+const serpSourceMocks = vi.hoisted(() => ({
+  createContentSerpSource: vi.fn(),
 }));
 
 vi.mock("cloudflare:workers", () => ({ env: {}, waitUntil: vi.fn() }));
@@ -71,6 +74,18 @@ vi.mock("@/server/billing/researchSpend", async (importOriginal) => {
 vi.mock("@/server/lib/openrouter", async (importOriginal) => {
   const actual = await importOriginal<typeof OpenRouterModule>();
   return { ...actual, ...openRouterMocks };
+});
+vi.mock("@/server/features/content/serpSource", async (importOriginal) => {
+  const actual = await importOriginal<typeof SerpSourceModule>();
+  return {
+    ...actual,
+    createContentSerpSource: (
+      options: Parameters<typeof actual.createContentSerpSource>[0],
+    ) => {
+      serpSourceMocks.createContentSerpSource(options);
+      return actual.createContentSerpSource(options);
+    },
+  };
 });
 
 it("keeps project selection out of agent tools and authorizes the current project", async () => {
@@ -159,29 +174,6 @@ const PROJECT = {
 
 const HOME = "https://shop.example/";
 const SIZING = "https://shop.example/sizing";
-
-const COMPLETED_AUDIT = {
-  id: "audit_1",
-  projectId: "selected",
-  trigger: AuditTrigger.Manual,
-  scheduledFor: null,
-  startedByUserId: "user_123",
-  startUrl: "https://shop.example",
-  status: AuditStatus.Completed,
-  workflowInstanceId: null,
-  config: "{}",
-  pagesCrawled: 2,
-  pagesTotal: 2,
-  lighthouseTotal: 0,
-  lighthouseCompleted: 0,
-  lighthouseFailed: 0,
-  currentPhase: "done",
-  errorCode: null,
-  errorDetail: null,
-  failedPhase: null,
-  startedAt: "2026-12-29T10:00:00.000Z",
-  completedAt: "2026-12-29T10:05:00.000Z",
-};
 
 type IssueRow = Awaited<ReturnType<typeof listAuditIssues>>[number];
 type PageRow = Awaited<ReturnType<typeof listAuditPages>>["rows"][number];
@@ -282,6 +274,7 @@ describe("SEO action-plan tools", () => {
     vi.mocked(billResearchSpend).mockClear();
     vi.mocked(getOpenRouterProvider).mockReset();
     vi.mocked(getOpenRouterProvider).mockResolvedValue(null);
+    serpSourceMocks.createContentSerpSource.mockClear();
   });
 
   it("ranks the latest audit's fixes, most important fix first", async () => {
@@ -391,6 +384,10 @@ describe("SEO action-plan tools", () => {
       expect.anything(),
     );
     expect(output.text).toContain("LLM enrichment: unavailable");
+    // The brief uses the shared content SERP source, not an inline copy.
+    expect(serpSourceMocks.createContentSerpSource).toHaveBeenCalledWith(
+      expect.objectContaining({ project: PROJECT, locale: "bg-BG", spend: [] }),
+    );
   });
 
   it("keeps the failure in the tool result when the SERP lookup fails", async () => {
