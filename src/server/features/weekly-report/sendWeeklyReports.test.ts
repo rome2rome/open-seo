@@ -230,6 +230,8 @@ describe("processWeeklyReportBatch", () => {
         page2Name: "",
         rankTrackingTotal: "",
         siteAuditIssues: "",
+        aiVisibilityMentions: "",
+        topFix1Title: "",
         reportUrl:
           "https://app.example/p/beta/search-performance?range=last_7_days",
       },

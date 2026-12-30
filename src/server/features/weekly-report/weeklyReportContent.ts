@@ -5,14 +5,29 @@ import {
 } from "@/server/features/gsc/searchPerformanceReport";
 import { RankTrackingRepository } from "@/server/features/rank-tracking/repositories/RankTrackingRepository";
 import { getLatestResults } from "@/server/features/rank-tracking/services/rankTrackingResults";
-import { AuditRepository } from "@/server/features/audit/repositories/AuditRepository";
 import { getIssueTypePageCountsForAudit } from "@/server/features/audit/repositories/auditSummaryQueries";
-import { AuditStatus } from "@/shared/audit-status";
 import {
   formatGscPlatformLabel,
   GSC_PLATFORM_PREFIX,
   isGscPlatformProperty,
 } from "@/shared/gsc";
+import {
+  latestCompletedAudit,
+  loadTopFixesProps,
+  type WeeklyReportTopFixesProps,
+} from "./weeklyReportFixes";
+import {
+  integer,
+  metricDelta,
+  plural,
+  pointDelta,
+  sign,
+  toDelta,
+} from "./weeklyReportFormat";
+import {
+  loadAiVisibilityProps,
+  type WeeklyReportAiVisibilityProps,
+} from "./weeklyReportVisibility";
 import type { WeeklyReportWeek } from "./weeklyReportWindow";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -23,9 +38,8 @@ const MOVERS_PER_SIDE = 3;
 // A query or page has to gain or lose at least this many clicks to count as
 // moving, so a site with a handful of clicks doesn't list 0 → 1 changes.
 const MIN_CLICK_CHANGE = 3;
-// A tracker or audit older than this isn't "this week" any more.
+// A tracker older than this isn't "this week" any more.
 const RANK_CHECK_MAX_AGE_MS = 8 * DAY_MS;
-const AUDIT_MAX_AGE_MS = 30 * DAY_MS;
 
 /** A query or page and its change in clicks, e.g. "+38 clicks", in `gain`
  *  or `drop` with the other empty, so the template can colour each. */
@@ -66,13 +80,12 @@ export type WeeklyReportEventProperties = {
   siteAuditDetail: string;
   reportUrl: string;
 } & MoverSlots<"query"> &
-  MoverSlots<"page">;
-
-type Delta = { up: string; down: string };
+  MoverSlots<"page"> &
+  WeeklyReportAiVisibilityProps &
+  WeeklyReportTopFixesProps;
 
 type ReportProject = { id: string; name: string };
 
-const integer = new Intl.NumberFormat("en-US");
 const shortDate = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
@@ -106,9 +119,11 @@ export async function buildWeeklyReport(input: {
   const totals = sumSearchTotals(gsc.days);
   if (totals.impressions === 0) return null;
   const previous = sumSearchTotals(gsc.previousDays);
-  const [rankTracking, siteAudit] = await Promise.all([
+  const [rankTracking, siteAudit, aiVisibility, topFixes] = await Promise.all([
     summarizeRankTracking(project.id, input.now),
     summarizeSiteAudit(project.id, input.now),
+    loadAiVisibilityProps(project.id),
+    loadTopFixesProps(project.id, input.now),
   ]);
   const clicks = percentDelta(totals.clicks, previous.clicks);
   const impressions = percentDelta(totals.impressions, previous.impressions);
@@ -142,6 +157,8 @@ export async function buildWeeklyReport(input: {
     rankTrackingTotal: rankTracking?.total ?? "",
     siteAuditIssues: siteAudit?.issues ?? "",
     siteAuditDetail: siteAudit?.detail ?? "",
+    ...aiVisibility,
+    ...topFixes,
     reportUrl: input.reportUrl,
   };
 }
@@ -266,13 +283,8 @@ async function summarizeRankTracking(projectId: string, now: Date) {
  *  big it was ("Dec 3 · 140 pages crawled"). Null when the project has no audit
  *  finished in the last 30 days. */
 async function summarizeSiteAudit(projectId: string, now: Date) {
-  const audits = await AuditRepository.getAuditsByProject(projectId);
-  const audit = audits.find((row) => row.status === AuditStatus.Completed);
-  if (
-    !audit?.completedAt ||
-    now.getTime() - Date.parse(audit.completedAt) > AUDIT_MAX_AGE_MS
-  )
-    return null;
+  const audit = await latestCompletedAudit(projectId, now);
+  if (!audit) return null;
   const issues = await getIssueTypePageCountsForAudit(audit.id);
   const countFor = (severity: string) =>
     issues
@@ -286,24 +298,6 @@ async function summarizeSiteAudit(projectId: string, now: Date) {
   };
 }
 
-function plural(count: number, noun: string) {
-  return `${integer.format(count)} ${noun}${count === 1 ? "" : "s"}`;
-}
-
-// Zero counts as Up: "No change" shouldn't read as bad news.
-function toDelta(change: number, text: string) {
-  return change >= 0 ? { gain: text, drop: "" } : { gain: "", drop: text };
-}
-
-function metricDelta(change: number, text: string): Delta {
-  const { gain, drop } = toDelta(change, text);
-  return { up: gain, down: drop };
-}
-
-function sign(change: number) {
-  return change > 0 ? "+" : change < 0 ? "−" : "";
-}
-
 function percentDelta(current: number, previous: number) {
   if (previous === 0) return metricDelta(0, current > 0 ? "New" : "No change");
   const change = Math.round(((current - previous) / previous) * 100);
@@ -311,15 +305,6 @@ function percentDelta(current: number, previous: number) {
   return metricDelta(
     change,
     `${sign(change)}${integer.format(Math.abs(change))}%`,
-  );
-}
-
-function pointDelta(current: number, previous: number) {
-  const change = Math.round((current - previous) * 1000) / 10;
-  if (change === 0) return metricDelta(0, "No change");
-  return metricDelta(
-    change,
-    `${sign(change)}${Math.abs(change).toFixed(1)} pts`,
   );
 }
 
