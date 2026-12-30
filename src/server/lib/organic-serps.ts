@@ -24,9 +24,7 @@ import { AppError } from "./errors";
 import { chooseSerpProvider, type SerpProvider } from "./serp-provider";
 import { fetchLitescrapeLiveSerp } from "./litescrape/serp";
 import { fetchLitescrapeLiveSerpsBatch } from "./litescrape/metered";
-import {
-  hasLitescrapeAccess,
-} from "./provider-access";
+import { hasLitescrapeAccess } from "./provider-access";
 import { getOptionalEnvValue } from "./runtime-env";
 
 /**

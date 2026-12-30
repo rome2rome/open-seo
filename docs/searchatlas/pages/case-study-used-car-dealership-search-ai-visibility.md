@@ -1,12 +1,9 @@
 # https://searchatlas.com/case-study/used-car-dealership-search-ai-visibility/
 
-
-                          
 Used-Car Dealership Reaches #1 in AI Search with Search Atlas
-         
- 
+
 Search Atlas runs your marketing across every channel and fixes what breaks while you sleep
- 
+
 Features
 OTTO SEO
 Why Us
@@ -60,13 +57,13 @@ View all 25+ features
 All-in-one platform
 Replace your SEO stack in one login
 Audit
-, 
+,
 write
-, 
+,
 build links
-, and 
+, and
 deploy OTTO fixes
- from a single workspace.
+from a single workspace.
 Start free for 7 days
 $0 today · Cancel anytime
 Activate OTTO SEO
@@ -79,8 +76,7 @@ Knowledge Base
 Switch OTTO on and your SEO runs itself
 The AI that runs your SEO and fixes what breaks before you notice.
 Explore OTTO SEO
-  
-    
+
 Used-Car Dealership Reaches #1 in AI Search and Doubles Google Clicks
 2.1
 ×
@@ -98,37 +94,37 @@ An independent dealership competed with franchise dealers, manufacturer sites, a
 Strategy
 Search Atlas and OTTO focused the work on technical execution, local signals, and AI visibility measurement.
 OTTO on autopilot:
- OTTO crawled 221 pages weekly and deployed 2,535 of 3,085 identified fixes. The reported technical score was 84/100.
+OTTO crawled 221 pages weekly and deployed 2,535 of 3,085 identified fixes. The reported technical score was 84/100.
 Local entity signals:
- Search Console and Business Profile data were connected, and the OTTO knowledge graph reached 54% completion.
+Search Console and Business Profile data were connected, and the OTTO knowledge graph reached 54% completion.
 AI visibility tracking:
- Thirteen buyer questions across five topics were tracked weekly across ChatGPT, Gemini, Google AI Mode, Perplexity, and Copilot.
+Thirteen buyer questions across five topics were tracked weekly across ChatGPT, Gemini, Google AI Mode, Perplexity, and Copilot.
 Key Benefits
 More non-brand reach:
- The site expanded from 235 to 3,763 keywords with impressions.
+The site expanded from 235 to 3,763 keywords with impressions.
 Google and AI visibility in one view:
- Search performance and AI answer presence were measured together.
+Search performance and AI answer presence were measured together.
 Technical work at scale:
- OTTO handled the identified fixes while the team monitored progress.
+OTTO handled the identified fixes while the team monitored progress.
 Results
 After 12 months, the reported results were:
 Google clicks:
- 278 to 570, a 2.1× increase.
+278 to 570, a 2.1× increase.
 Search impressions:
- 3,077 to 17,051, a 5.5× increase.
+3,077 to 17,051, a 5.5× increase.
 Ranking keywords:
- 235 to 3,763, a 16× increase.
+235 to 3,763, a 16× increase.
 Average position:
- 19.7 to 7.8.
+19.7 to 7.8.
 AI visibility:
- #1 of 148 domains, with 84 citations and 2.2× the runner-up.
+#1 of 148 domains, with 84 citations and 2.2× the runner-up.
 OTTO deployed 2,535 of 3,085 identified fixes. The reported technical score was 84/100.
 Ready To See How Search Atlas Can Transform Your Business?
 Contact us today to learn how our innovative tool can drive growth and excellence for your company. Let&#x27;s work together to unlock your business&#x27;s full potential.
 Get Started
 Based on 3,200+ Reviews:
 The #1 Organic Marketing Platform for SEO,
- 
+
 Content Marketing, and Digital PR Professionals
 Start for Free
 The Search Atlas Team
@@ -187,19 +183,18 @@ Terms of Use
 Privacy Policy
 Data Privacy Agreement
 Refund Policy
-© All copyrights reserved, Search Atlas 
+© All copyrights reserved, Search Atlas
 2026
- 
+
 Recommended
 Growth
 7-day trial + free onboarding
 Growth
- ·
- 
+·
+
 $
 199
 /mo billed monthly ·
- 
+
 7-day trial + free onboarding
 Start for free
-                                                           

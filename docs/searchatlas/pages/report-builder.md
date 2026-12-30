@@ -1,14 +1,9 @@
 # https://searchatlas.com/report-builder/
 
-
- 
- 
-                          
 Search Atlas Report Builder: Automated SEO Reporting in 2025
-         
- 
+
 Search Atlas runs your marketing across every channel and fixes what breaks while you sleep
- 
+
 Features
 OTTO SEO
 Why Us
@@ -62,13 +57,13 @@ View all 25+ features
 All-in-one platform
 Replace your SEO stack in one login
 Audit
-, 
+,
 write
-, 
+,
 build links
-, and 
+, and
 deploy OTTO fixes
- from a single workspace.
+from a single workspace.
 Start free for 7 days
 $0 today · Cancel anytime
 Activate OTTO SEO
@@ -81,14 +76,13 @@ Knowledge Base
 Switch OTTO on and your SEO runs itself
 The AI that runs your SEO and fixes what breaks before you notice.
 Explore OTTO SEO
-   
-                                                 
+
 Reports That Run Before Clients Ask
 Search Atlas turns GA4, GSC, rankings, GBP, backlinks, and portfolio health into client-ready reports that refresh automatically. Your team gets the story, the proof, and the next account to watch without building another deck by hand.
 Build My Report
-"Search Atlas is the only tool on the market currently that 
+"Search Atlas is the only tool on the market currently that
 operates at the speed in which the market is moving.
- It has tools that respond faster, do a better job at reporting the data, and update the data sooner."
+It has tools that respond faster, do a better job at reporting the data, and update the data sooner."
 Gabe Fletcher
 Founder @Detailing Growth
 1
@@ -96,60 +90,58 @@ One Workspace for SEO Data
 100
 %
 Reports Sent on Schedule
-40
-+
-Data Sources Connected
-+
+40 +
+Data Sources Connected +
 50
 %
 Faster Client Reviews
 What Report Builder Handles for Your Team
 Report Builder
- brings rank tracking, GA4, GSC, GBP, backlinks, local visibility, and content performance into one reporting workspace.
+brings rank tracking, GA4, GSC, GBP, backlinks, local visibility, and content performance into one reporting workspace.
 Set the client, choose the modules, apply your branding, and schedule delivery. Search Atlas keeps the report current so account managers can spend review time on decisions instead of screenshots.
 Start Reporting Now
 Report Builder
- brings rank tracking, GA4, GSC, GBP, backlinks, local visibility, and content performance into one reporting workspace.
+brings rank tracking, GA4, GSC, GBP, backlinks, local visibility, and content performance into one reporting workspace.
 Set the client, choose the modules, apply your branding, and schedule delivery. Search Atlas keeps the report current so account managers can spend review time on decisions instead of screenshots.
 Start Reporting Now
 Portfolio Summary Shows Which Accounts Need Attention
-See Portfolio 
+See Portfolio
 Health Fast
 A 0 to 100 score groups accounts into Biggest Wins, Stable, and At Risk so your team knows where to start.
-Catch Movement 
+Catch Movement
 Early
-Daily refreshes and week-over-week tracking show which 
+Daily refreshes and week-over-week tracking show which
 changes deserve attention.
 Give Leaders the Short Version
-Turn a multi-account portfolio into a clear 
+Turn a multi-account portfolio into a clear
 view executives can read quickly.
 Simplify Reporting
 What Report Builder Makes Possible
 SEO and Content Reporting on Autopilot
-Pull rankings, backlinks, 
-GA4, GSC, GBP, and content 
+Pull rankings, backlinks,
+GA4, GSC, GBP, and content
 metrics into one report.
 Portfolio Summary™ Dashboard
-Scan account health, risk, and 
-momentum across every client 
+Scan account health, risk, and
+momentum across every client
 or brand.
 White-Label Dashboards
-Send reports under your own 
-brand with the modules each 
+Send reports under your own
+brand with the modules each
 client needs.
-Multi-Brand 
+Multi-Brand
 Portfolio Reporting
-Roll up performance across brands, regions, product lines, or 
+Roll up performance across brands, regions, product lines, or
 client groups
 .
-Daily Data 
+Daily Data
 Refresh
-Keep reports current with 
-daily refreshes and 
+Keep reports current with
+daily refreshes and
 historical comparisons.
 Executive-Ready Exports
-Dashboards, PDFs, and 
-CSVs come out ready 
+Dashboards, PDFs, and
+CSVs come out ready
 for client reviews.
 The Reporting Workflow
 Connect the data once. Search Atlas keeps the reporting cycle moving after that.
@@ -212,22 +204,22 @@ Send the Update
 Share a branded dashboard, PDF, CSV, or live link with clients and executives.
 Who Uses Report Builder
 Agencies (10+ Clients)
-Automate client reporting so account 
-managers can spend reviews 
+Automate client reporting so account
+managers can spend reviews
 on decisions.
 Enterprise Marketing Teams
-Roll performance up across brands, 
-regions, and portfolios with 
+Roll performance up across brands,
+regions, and portfolios with
 Portfolio
- Summary
+Summary
 .
 Account Managers
-Find underperforming accounts 
-quickly and bring proof to 
+Find underperforming accounts
+quickly and bring proof to
 every client call.
 Executives and Stakeholders
-See portfolio health, trends, and 
-risk without opening five 
+See portfolio health, trends, and
+risk without opening five
 dashboards.
 Get Started Now
 See Portfolio Health at a Glance
@@ -245,7 +237,7 @@ Schedule Reports
 Minutes to Set Up, Then It Runs
 Define the URL, location, date range, comparison period, and integrations. Add recipients, choose the layout, and let Search Atlas handle the repeat reporting cycle.
 Create Your Report
- 
+
 Frequently Asked Questions
 General
 Capabilities
@@ -255,47 +247,47 @@ Integration &amp; Scale
 What is Report Builder™?
 Report Builder is the automated reporting workspace inside Search Atlas. It combines SEO, content, local, and portfolio data into client-ready dashboards and scheduled reports.
 Does Report Builder™ include Portfolio Summary™?
-Yes. 
+Yes.
 Portfolio Summary
- gives you a 0 to 100 health score and groups accounts into Biggest Wins, Stable, and At Risk.
+gives you a 0 to 100 health score and groups accounts into Biggest Wins, Stable, and At Risk.
 Who should use Report Builder™?
 Agencies with many clients, enterprise marketing teams, account managers, and executives use Report Builder when they need current performance reporting without manual deck building.
 Can reports be scheduled automatically?
-									Yes. You can set daily, weekly, or monthly schedules so clients and stakeholders receive updates without manual work.								
+Yes. You can set daily, weekly, or monthly schedules so clients and stakeholders receive updates without manual work.
 Can I choose different schedules for different clients?
-									Yes. Each client or portfolio can have its own delivery frequency and format.								
+Yes. Each client or portfolio can have its own delivery frequency and format.
 What delivery formats are supported?
-									Reports can be shared as live dashboards, PDFs, or CSV exports. Email delivery and link sharing are both supported.								
+Reports can be shared as live dashboards, PDFs, or CSV exports. Email delivery and link sharing are both supported.
 What data sources are supported?
 Report Builder supports GA4, Google Search Console, Google Business Profile, backlink metrics, keyword rank tracking, and other Search Atlas data sources. More integrations are added as the reporting system expands.
 Can I include non-SEO metrics in reports?
-									Yes. You can integrate external sources (like GBP for local SEO, GA4 for engagement data) alongside Search Atlas metrics.								
+Yes. You can integrate external sources (like GBP for local SEO, GA4 for engagement data) alongside Search Atlas metrics.
 Can reports be customized per client?
-									Absolutely. Choose which widgets, data sources, and branding appear in each report.								
+Absolutely. Choose which widgets, data sources, and branding appear in each report.
 Can I track historical performance?
-									Yes. Reports include daily refreshes, week-over-week comparisons, and long-term historical context.								
+Yes. Reports include daily refreshes, week-over-week comparisons, and long-term historical context.
 How is the portfolio health score calculated?
 The score combines weighted data from GA4, GSC, GBP, rank tracking, and other connected sources into a single 0 to 100 view for each account and portfolio.
 What does smart categorization mean?
-									Accounts are automatically grouped into three categories: Biggest Wins, Stable, and At Risk, so you know where to focus attention.								
+Accounts are automatically grouped into three categories: Biggest Wins, Stable, and At Risk, so you know where to focus attention.
 Can I drill down from Portfolio Summary™ to individual accounts?
-									Yes. Clicking on any category or score opens detailed account-level dashboards.								
+Yes. Clicking on any category or score opens detailed account-level dashboards.
 How often does the data refresh?
-									Data refreshes daily, so scheduled reports always contain the latest numbers.								
+Data refreshes daily, so scheduled reports always contain the latest numbers.
 Is the scoring transparent?
-									Yes. You can view exactly which metrics and data sources contribute to each score.								
+Yes. You can view exactly which metrics and data sources contribute to each score.
 Does the system flag anomalies?
-									Yes. Week-over-week trends and daily refreshes make it easy to spot unusual spikes or drops.								
+Yes. Week-over-week trends and daily refreshes make it easy to spot unusual spikes or drops.
 Does it integrate with other Search Atlas features?
-									
+
 Yes. Report Builder™ works alongside Content Genius, OTTO SEO automation, backlink analysis, and keyword tracking.
-								
+
 How many clients can Report Builder™ support?
 Report Builder can support a small client list or dozens of portfolios. Each client or portfolio can have its own report setup, schedule, and delivery format.
 Is Report Builder™ white-label?
-									Yes. Reports can display your branding, logos, and domain so clients see them as your own.								
+Yes. Reports can display your branding, logos, and domain so clients see them as your own.
 Does Report Builder™ cover multiple portfolios (e.g. for different regions or brands)?
-									Yes. You can create and schedule reports for multiple portfolios within the same account.								
+Yes. You can create and schedule reports for multiple portfolios within the same account.
 Over 5,000+ Agencies
 Trust Search Atlas
 Sangbong Sydney Abayomi
@@ -438,21 +430,20 @@ Terms of Use
 Privacy Policy
 Data Privacy Agreement
 Refund Policy
-© All copyrights reserved, Search Atlas 
+© All copyrights reserved, Search Atlas
 2026
-  
+
 Recommended
 Growth
 7-day trial + free onboarding
 Growth
- ·
- 
+·
+
 $
 199
 /mo billed monthly ·
- 
+
 7-day trial + free onboarding
 Start for free
-                                                                                                
+
 seo dashboard software, seo report builder, seo reporting dashboard
- 

@@ -1,26 +1,9 @@
 # https://searchatlas.com/mcp/
 
-
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
-           
 Search Atlas MCP: Run Search Atlas From Your AI
-          
- 
+
 Search Atlas runs your marketing across every channel and fixes what breaks while you sleep
- 
+
 Features
 OTTO SEO
 Why Us
@@ -74,13 +57,13 @@ View all 25+ features
 All-in-one platform
 Replace your SEO stack in one login
 Audit
-, 
+,
 write
-, 
+,
 build links
-, and 
+, and
 deploy OTTO fixes
- from a single workspace.
+from a single workspace.
 Start free for 7 days
 $0 today · Cancel anytime
 Activate OTTO SEO
@@ -94,7 +77,7 @@ Switch OTTO on and your SEO runs itself
 The AI that runs your SEO and fixes what breaks before you notice.
 Explore OTTO SEO
 Search Atlas MCP
-Run Search Atlas From 
+Run Search Atlas From
 Your AI
 Connect Search Atlas to Claude, ChatGPT, Cursor or Codex once. Then ask in plain words, and your AI does the SEO work in your account.
 Copy setup prompt
@@ -227,17 +210,17 @@ Copy one prompt for your AI, or open Borg where it&#x27;s already connected.
 Help me connect to Search Atlas.
 Use ChatGPT, Claude, Cursor or Codex?
 Copy one prompt and paste it into your AI.
- It connects Search Atlas for you.
+It connects Search Atlas for you.
 Copy setup prompt
 No code. Just paste and ask.
 Setup guide
 or
 Search Atlas inside
-Use 
+Use
 Borg
 . It&#x27;s already connected.
 No prompt, no setup. Sign in and ask about
- your site in any chat.
+your site in any chat.
 Open Borg
 Connected
 New to Borg?
@@ -251,7 +234,9 @@ A virtual office for your team
 Search Atlas tools built in
 Explore Borg
 Team chat with AI agents as teammates
+
 # marketing
+
 MK
 JD
 AL
@@ -281,10 +266,10 @@ Does it cost extra?
 Reading your data uses zero credits. Anything that changes your site asks for your confirmation first.
 Is my data safe?
 Your AI signs in to your own Search Atlas account with OAuth, the same secure sign-in you use every day.
- 
+
 Based on 3,200+ Reviews:
-Start free, 
-then connect 
+Start free,
+then connect
 your AI.
 Start free for 7 days
 The Search Atlas Team
@@ -343,19 +328,18 @@ Terms of Use
 Privacy Policy
 Data Privacy Agreement
 Refund Policy
-© All copyrights reserved, Search Atlas 
+© All copyrights reserved, Search Atlas
 2026
- 
+
 Recommended
 Growth
 7-day trial + free onboarding
 Growth
- ·
- 
+·
+
 $
 199
 /mo billed monthly ·
- 
+
 7-day trial + free onboarding
 Start for free
-                                               

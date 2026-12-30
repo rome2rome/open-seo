@@ -47,7 +47,9 @@ export const litescrapeGoogleSearchSchema = z
   })
   .passthrough();
 
-export type LitescrapeGoogleSearch = z.infer<typeof litescrapeGoogleSearchSchema>;
+export type LitescrapeGoogleSearch = z.infer<
+  typeof litescrapeGoogleSearchSchema
+>;
 
 /**
  * LiteScrape organic results → DataForSEO `google-organic-live-advanced`

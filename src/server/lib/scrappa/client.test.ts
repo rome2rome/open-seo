@@ -65,7 +65,9 @@ describe("Scrappa keyword bulk", () => {
     expect(firstUrl.searchParams.get("location")).toBe("2840");
     expect(firstUrl.searchParams.get("language")).toBe("en");
     expect(
-      new URL(String(fetchMock.mock.calls[1]?.[0])).searchParams.get("keywords"),
+      new URL(String(fetchMock.mock.calls[1]?.[0])).searchParams.get(
+        "keywords",
+      ),
     ).toBe("kw 11,kw 12");
     expect(result.data).toHaveLength(1);
     expect(result.billing.costUsd).toBeCloseTo(0.0003);
@@ -76,9 +78,16 @@ describe("Scrappa keyword bulk", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn<typeof fetch>().mockResolvedValue(
-        new Response(JSON.stringify({ error: "Invalid API key", code: "UNAUTHORIZED", status: 401 }), {
-          status: 401,
-        }),
+        new Response(
+          JSON.stringify({
+            error: "Invalid API key",
+            code: "UNAUTHORIZED",
+            status: 401,
+          }),
+          {
+            status: 401,
+          },
+        ),
       ),
     );
     await expect(

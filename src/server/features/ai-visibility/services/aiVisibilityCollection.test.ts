@@ -11,7 +11,10 @@ import {
   postAiBatch,
   prepareAiRun,
 } from "./aiVisibilityCollection";
-import { projectAiConfiguration, trackerEngines } from "./aiVisibilityConfiguration";
+import {
+  projectAiConfiguration,
+  trackerEngines,
+} from "./aiVisibilityConfiguration";
 import { finalizeAiRun } from "./aiVisibilityRunOutcome";
 import { configuration, customer } from "./aiVisibilityTestFixtures";
 

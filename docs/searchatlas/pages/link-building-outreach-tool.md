@@ -1,14 +1,9 @@
 # https://searchatlas.com/link-building-outreach-tool/
 
-
- 
- 
-                          
 Boost Your Link Building with Our Digital PR Tool
-         
- 
+
 Search Atlas runs your marketing across every channel and fixes what breaks while you sleep
- 
+
 Features
 OTTO SEO
 Why Us
@@ -62,13 +57,13 @@ View all 25+ features
 All-in-one platform
 Replace your SEO stack in one login
 Audit
-, 
+,
 write
-, 
+,
 build links
-, and 
+, and
 deploy OTTO fixes
- from a single workspace.
+from a single workspace.
 Start free for 7 days
 $0 today · Cancel anytime
 Activate OTTO SEO
@@ -81,8 +76,7 @@ Knowledge Base
 Switch OTTO on and your SEO runs itself
 The AI that runs your SEO and fixes what breaks before you notice.
 Explore OTTO SEO
-   
- 
+
 Link Building Outreach That Runs While You Sleep
 Search Atlas finds the publishers, writes the pitch sequence, sends the follow-ups, tracks replies, and ties every win back to your backlink profile. Your team sets the target. Search Atlas keeps the campaign moving.
 Start Outreach
@@ -106,19 +100,19 @@ Keywords
 Countries
 It builds the prospect list before your team opens a spreadsheet
 Search Atlas reads the backlink profile, compares competitor gaps, and turns publisher data into a campaign-ready list. It filters by Domain Power, organic traffic, topic, region, spam score, Google News indexing, and AI visibility, then hands the best prospects to the outreach workflow.
- 
+
 It writes the sequence, sends the emails, and watches for replies
 Set the campaign once: keywords, country, Domain Power range, search depth, blacklist, target domains, sender, pitch, and follow-up timing. Search Atlas handles the send, keeps the inbox organized, and moves each prospect through idle, negotiation, won, or lost.
 A link building coworker that costs less than a hire
 Search Atlas runs the prospecting, outreach, backlink tracking, reporting, and SEO execution from the same account. Add credits when a campaign needs more publishing or placement volume.
 Monthly
-Annual 
+Annual
 Save 20%
 Starter
 Run Search Atlas on one brand
 $
 99
- /mo
+/mo
 billed monthly
 50,000
 Universal Credits
@@ -135,9 +129,9 @@ AI Visibility: 1 project, 2 providers, 500 credits
 Connect and publish to any CMS
 Core Search Atlas Execution
 1
- 
+
 Site
- Powered by OTTO
+Powered by OTTO
 Plan Limits
 Tracked Keywords
 2,000
@@ -160,7 +154,7 @@ Recommended
 The full growth engine for teams
 $
 199
- /mo
+/mo
 billed monthly
 120,000
 Universal Credits
@@ -177,9 +171,9 @@ Meta + Google Ad Studio
 2 projects · 1000000 seats
 Core Search Atlas Execution
 2
- 
+
 Sites
- Powered by OTTO
+Powered by OTTO
 Plan Limits
 Tracked Keywords
 3,500
@@ -202,7 +196,7 @@ Pro
 Package Search Atlas into your client offering
 $
 399
- /mo
+/mo
 billed monthly
 400,000
 Universal Credits
@@ -213,14 +207,15 @@ Your 400,000 monthly Universal Credits can cover this combination, for example:
 Each rank refresh costs 5 UC. Rank checks count refreshes, not unique tracked keywords.
 Start with Pro
 Everything in Growth, plus:
-+ Copilot, Perplexity, Claude, Muse &amp; Grok (9 AI platforms)
-White-label dashboards and reporting
-4 projects · 1000000 seats
-Core Search Atlas Execution
-4
- 
+
+- Copilot, Perplexity, Claude, Muse &amp; Grok (9 AI platforms)
+  White-label dashboards and reporting
+  4 projects · 1000000 seats
+  Core Search Atlas Execution
+  4
+
 Sites
- Powered by OTTO
+Powered by OTTO
 Plan Limits
 Tracked Keywords
 6,000
@@ -241,13 +236,12 @@ Borg access included
 Uses your Universal Credits
 Agency
 Capacity for a full client portfolio
-from 
+from
 $
 999
- /mo
+/mo
 billed monthly
-1,000,000
-+
+1,000,000 +
 Universal Credits
 Your 1,000,000+ monthly Universal Credits can cover this combination, for example:
 900 premium AI articles
@@ -262,9 +256,9 @@ Track up to 50,000 keywords
 Priority support eligibility
 Core Search Atlas Execution
 10
- 
+
 Sites
- Powered by OTTO
+Powered by OTTO
 Plan Limits
 Tracked Keywords
 50,000
@@ -312,39 +306,39 @@ Agencies Use Search Atlas to Run the Work
 Over 5,000 agencies use Search Atlas to keep SEO, content, reporting, and link building moving across clients.
 Lisa Parziale
 Founder
- at AgencyRemix
+at AgencyRemix
 Source: Search Atlas reviews
 I used to pay for lots of different software for my SEO business and customer reporting.
- Search Atlas made this much easier and more affordable for me.
+Search Atlas made this much easier and more affordable for me.
 Clayton Joyner
 Founder
- at Modern io Digital
+at Modern io Digital
 Source: Search Atlas reviews
 Search Atlas Boosted Our Organic Lead Traffic by 110% in just 90 Days!
- It saves us money, time, and performance.
+It saves us money, time, and performance.
 Josh Blakeley
 Founder &amp; CEO JBL Digital Marketing
 Source: Search Atlas reviews
 Search Atlas just blows other tools out of the water.
- Tools like Ahrefs and Jasper have gone up in price quite a bit and just haven’t kept up. Search Atlas replaces both of them.
+Tools like Ahrefs and Jasper have gone up in price quite a bit and just haven’t kept up. Search Atlas replaces both of them.
 Shannon Donovan
 Founder
- at Small Biz Drs. LLC
+at Small Biz Drs. LLC
 Source: Search Atlas reviews
 We were using many different tools to accomplish what we can do in Search Atlas.
 Mike Anderson
 Owner
- at Aim High Digital
+at Aim High Digital
 Source: Search Atlas reviews
-Search Atlas transformed my agency workflow, allowed 
+Search Atlas transformed my agency workflow, allowed
 rapid creation of hundreds of articles!
 Jake Tlapek
 Founder
- at Wizard Marketing
+at Wizard Marketing
 Source: Search Atlas reviews
-This tool is going to help you make 
+This tool is going to help you make
 actionable, realizable changes to your SEO
- and get the traffic you deserve.
+and get the traffic you deserve.
 Search Atlas runs the link building workflow your team keeps postponing
 Start Outreach
 How the Outreach Loop Runs in Search Atlas
@@ -363,7 +357,7 @@ Can it place links without cold outreach?
 Yes. Link Lab lets teams choose vetted publisher placements, assign target URLs and anchors, confirm HDC cost, and track each order until the placement goes live.
 Can Search Atlas support AI visibility campaigns?
 Yes. Link Lab includes filters for publishers visible in ChatGPT, Gemini, Google AI Overviews, and Common Crawl, so campaigns can prioritize sources that matter for GEO and AI citation work.
-   
+
 Based on 3,200+ Reviews:
 The growth engine that finds publishers, sends outreach, and tracks links while you sleep
 Start Outreach
@@ -423,21 +417,20 @@ Terms of Use
 Privacy Policy
 Data Privacy Agreement
 Refund Policy
-© All copyrights reserved, Search Atlas 
+© All copyrights reserved, Search Atlas
 2026
- 
+
 Recommended
 Growth
 7-day trial + free onboarding
 Growth
- ·
- 
+·
+
 $
 199
 /mo billed monthly ·
- 
+
 7-day trial + free onboarding
 Start for free
-                                                                                        
+
 otto ppc pricing, otto seo, link outreach, outreach link building, otto searchatlas, otto search atlas, search atlas otto, search atlas pricing otto, outreach linkbuilding, ahrefs outreach, outreach links
- 

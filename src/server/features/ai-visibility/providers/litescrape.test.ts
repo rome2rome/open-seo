@@ -11,7 +11,9 @@ const market = { locationCode: 2840, languageCode: "en" };
 
 describe("LiteScrape AI request shape", () => {
   it("routes each engine to its endpoint with country and language", () => {
-    expect(litescrapeRequest("google_ai_overview", "best coffee", market)).toEqual({
+    expect(
+      litescrapeRequest("google_ai_overview", "best coffee", market),
+    ).toEqual({
       path: "/api/google/ai-overview",
       body: { q: "best coffee", gl: "us", hl: "en" },
     });
@@ -33,7 +35,9 @@ describe("LiteScrape AI request shape", () => {
   });
 
   it("refuses engines LiteScrape does not serve", () => {
-    expect(() => litescrapeRequest("claude", "x", market)).toThrowError(/cannot collect/);
+    expect(() => litescrapeRequest("claude", "x", market)).toThrowError(
+      /cannot collect/,
+    );
     expect(litescrapeServesEngine("claude")).toBe(false);
     expect(litescrapeServesEngine("perplexity")).toBe(false);
     expect(litescrapeServesEngine("chatgpt")).toBe(true);
@@ -72,7 +76,9 @@ describe("LiteScrape AI answer parsing", () => {
   });
 
   it("treats an unserved AI Overview as an empty answer, not an error", () => {
-    expect(parseLitescrapeAnswer("google_ai_overview", { ai_overview: null })).toEqual({
+    expect(
+      parseLitescrapeAnswer("google_ai_overview", { ai_overview: null }),
+    ).toEqual({
       answerMarkdown: null,
       answerText: "",
       citations: [],
@@ -82,8 +88,16 @@ describe("LiteScrape AI answer parsing", () => {
 
   it("parses Google AI Mode blocks and references", () => {
     const answer = parseLitescrapeAnswer("google_ai_mode", {
-      text_blocks: [{ type: "paragraph", snippet: "Freshly roasted beans win." }],
-      references: [{ index: 0, link: "https://www.coffeereview.com/top-50/", title: "Top 50" }],
+      text_blocks: [
+        { type: "paragraph", snippet: "Freshly roasted beans win." },
+      ],
+      references: [
+        {
+          index: 0,
+          link: "https://www.coffeereview.com/top-50/",
+          title: "Top 50",
+        },
+      ],
     });
     expect(answer?.answerMarkdown).toBe("Freshly roasted beans win.");
     expect(answer?.citations[0]?.domain).toBe("coffeereview.com");
@@ -94,7 +108,10 @@ describe("LiteScrape AI answer parsing", () => {
       text: "The best beans depend on how you brew.",
       citation_status: "cited",
       citations: [
-        { url: "https://beanbox.com/blog/best-coffee-beans", title: "Bean Box" },
+        {
+          url: "https://beanbox.com/blog/best-coffee-beans",
+          title: "Bean Box",
+        },
       ],
     });
     expect(answer?.answerText).toContain("best beans");
@@ -106,12 +123,19 @@ describe("LiteScrape AI answer parsing", () => {
 
   it("parses a ChatGPT answer with citations", () => {
     const answer = parseLitescrapeAnswer("chatgpt", {
-      choices: [{ message: { role: "assistant", content: "Try RAVE Coffee." } }],
+      choices: [
+        { message: { role: "assistant", content: "Try RAVE Coffee." } },
+      ],
       citations: [{ url: "https://ravecoffee.co.uk", title: "RAVE" }],
     });
     expect(answer?.answerMarkdown).toBe("Try RAVE Coffee.");
     expect(answer?.citations).toEqual([
-      { url: "https://ravecoffee.co.uk", domain: "ravecoffee.co.uk", title: "RAVE", position: 1 },
+      {
+        url: "https://ravecoffee.co.uk",
+        domain: "ravecoffee.co.uk",
+        title: "RAVE",
+        position: 1,
+      },
     ]);
   });
 

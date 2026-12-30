@@ -5,7 +5,11 @@ import { LITESCRAPE_USD_PER_REQUEST } from "@/server/lib/litescrape/pricing";
 import { AppError } from "@/server/lib/errors";
 import type { AiEngine } from "@/shared/ai-visibility";
 import { getIsoCountryCode } from "@/shared/keyword-locations";
-import { markdownToText, type AiCitation, type ParsedAiAnswer } from "./aiEvidence";
+import {
+  markdownToText,
+  type AiCitation,
+  type ParsedAiAnswer,
+} from "./aiEvidence";
 import type { AiSearchProvider, Answer } from "./search";
 
 /** Engines LiteScrape answers directly; Claude/Perplexity stay on DataForSEO. */
@@ -148,7 +152,12 @@ function completed(markdown: string, citations: AiCitation[]): ParsedAiAnswer {
   const answerText = markdownToText(markdown);
   return markdown.trim()
     ? { answerMarkdown: markdown, answerText, citations, collectedAt: null }
-    : { answerMarkdown: null, answerText: "", citations: [], collectedAt: null };
+    : {
+        answerMarkdown: null,
+        answerText: "",
+        citations: [],
+        collectedAt: null,
+      };
 }
 
 const emptyAnswer: ParsedAiAnswer = {
@@ -250,7 +259,11 @@ export function parseLitescrapeAnswer(
 }
 
 function billingPath(path: string) {
-  return ["ai_visibility", "litescrape", ...path.replace(/^\/api\//, "").split("/")];
+  return [
+    "ai_visibility",
+    "litescrape",
+    ...path.replace(/^\/api\//, "").split("/"),
+  ];
 }
 
 /**

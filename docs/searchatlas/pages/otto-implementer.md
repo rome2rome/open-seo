@@ -1,15 +1,9 @@
 # https://searchatlas.com/otto-implementer/
 
-
- 
- 
- 
-                          
 OTTO Implementer | Dedicated Search Atlas Experts
-         
- 
+
 Search Atlas runs your marketing across every channel and fixes what breaks while you sleep
- 
+
 Features
 OTTO SEO
 Why Us
@@ -63,13 +57,13 @@ View all 25+ features
 All-in-one platform
 Replace your SEO stack in one login
 Audit
-, 
+,
 write
-, 
+,
 build links
-, and 
+, and
 deploy OTTO fixes
- from a single workspace.
+from a single workspace.
 Start free for 7 days
 $0 today · Cancel anytime
 Activate OTTO SEO
@@ -82,10 +76,10 @@ Knowledge Base
 Switch OTTO on and your SEO runs itself
 The AI that runs your SEO and fixes what breaks before you notice.
 Explore OTTO SEO
-   
+
 OTTO Implementation Services
 Done-for-You
- 
+
 OTTO Implementation
 We put a certified Search Atlas expert on your account to deploy OTTO SEO, configure it to your business, and tune it until it drives views, leads, and sales.
 5+ years SEO experience
@@ -99,17 +93,15 @@ Active SEO practitioners with wins across nearly every industry
 Direct line to the Search Atlas product team
 Standard scope can be personalized with advisory or consultancy
 Limited availability:
- 
+
 3 implementation projects per month
- 
+
 so every account gets senior focus.
 Request an OTTO Implementer
 Tell us your site count and goals. We will match you with the right monthly plan or hourly package.
- 
-First name
-*
-Last name
-*
+
+First name *
+Last name *
 Title or Role
 Choose a role
 Owner/Founder
@@ -118,14 +110,11 @@ Director
 Manager
 Specialist
 Other
-Business Email
-*
-Are You an Agency or Brand?
-*
+Business Email *
+Are You an Agency or Brand? *
 Agency
 Brand
-How Many Websites Do You Manage?
-*
+How Many Websites Do You Manage? *
 Please Select
 1 - 9
 10 - 24
@@ -210,7 +199,7 @@ Monthly Implementation Plans
 A dedicated Implementer team sized to your portfolio. 3-month minimum with no maximum: extend, upgrade, or take over at the end.
 Prepay and save: 5% on 3 months · 10% on 6 months · 20% on 12 months
 1 - 25
- sites
+sites
 $3.5k
 / month
 1 Implementer · 8 hours / day
@@ -220,7 +209,7 @@ All 9 implementation phases covered
 Rank tracking, local heatmaps &amp; LLM visibility reporting
 Direct Slack channel &amp; Search Atlas team access
 26 - 49
- sites
+sites
 $5.5k
 / month
 2 Implementers · 8 hours / day each
@@ -230,7 +219,7 @@ All 9 implementation phases covered
 Rank tracking, local heatmaps &amp; LLM visibility reporting
 Direct Slack channel &amp; Search Atlas team access
 50 - 99
- sites
+sites
 $8k
 / month
 3 Implementers · 8 hours / day each
@@ -240,7 +229,7 @@ All 9 implementation phases covered
 Rank tracking, local heatmaps &amp; LLM visibility reporting
 Direct Slack channel &amp; Search Atlas team access
 100+
- sites
+sites
 Custom
 3 Implementers · 8 hours / day each
 Tailored quote
@@ -293,9 +282,9 @@ Conversions are the key metric. Your Search Atlas dashboard automatically tracks
 Does my SEO work disappear if I cancel my subscription?
 No. As long as the OTTO Pixel stays active on your site, the work stays live: published content stays published, fixed pages stay fixed, and earned rankings stay put.
 What happens if I remove the OTTO Pixel from my site?
-The OTTO Pixel is the connection that lets Search Atlas read your site and deploy changes in real time across any CMS without touching the backend. If you plan to remove it, 
+The OTTO Pixel is the connection that lets Search Atlas read your site and deploy changes in real time across any CMS without touching the backend. If you plan to remove it,
 save any work you want to keep first
- so pixel-deployed changes do not revert.
+so pixel-deployed changes do not revert.
 What SEO work could I lose if I remove the pixel without saving?
 If you uninstall the OTTO Pixel before saving your changes, pixel-deployed edits can disappear, including technical fixes, content optimizations, custom HTML edits, and Schema Markup. Save your work first and none of it goes away.
 What SEO work stays live without the pixel?
@@ -363,20 +352,18 @@ Terms of Use
 Privacy Policy
 Data Privacy Agreement
 Refund Policy
-© All copyrights reserved, Search Atlas 
+© All copyrights reserved, Search Atlas
 2026
- 
+
 Recommended
 Growth
 7-day trial + free onboarding
 Growth
- ·
- 
+·
+
 $
 199
 /mo billed monthly ·
- 
+
 7-day trial + free onboarding
 Start for free
-                                                             
- 

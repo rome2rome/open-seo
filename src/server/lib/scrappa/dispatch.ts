@@ -23,6 +23,8 @@ export function scrappaKeywordVolumeEnabled(): Promise<boolean> {
 }
 
 /** Whether Scrappa can serve this backlinks summary/rows target at all. */
-export async function backlinksTargetServable(target: string): Promise<boolean> {
+export async function backlinksTargetServable(
+  target: string,
+): Promise<boolean> {
   return (await scrappaBacklinksEnabled()) && isDomainTarget(target);
 }

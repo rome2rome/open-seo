@@ -140,7 +140,10 @@ export async function getScrappa(
       attempt < SCRAPPA_MAX_RETRIES
     ) {
       const retryAfter = parseRetryAfterMs(response.headers.get("retry-after"));
-      await sleep(retryAfter ?? SCRAPPA_RETRY_BACKOFF_MS * 2 ** attempt, signal);
+      await sleep(
+        retryAfter ?? SCRAPPA_RETRY_BACKOFF_MS * 2 ** attempt,
+        signal,
+      );
       continue;
     }
     throw classifyHttpError(response.status, path, json);

@@ -67,7 +67,9 @@ describe("Scrappa backlinks mapping", () => {
   const payload = parseScrappaBacklinks(BACKLINKS_RESPONSE);
 
   it("maps the summary onto the DataForSEO summary item", () => {
-    expect(mapScrappaBacklinksSummary("sergentmajorbulgaria.com", payload)).toMatchObject({
+    expect(
+      mapScrappaBacklinksSummary("sergentmajorbulgaria.com", payload),
+    ).toMatchObject({
       target: "sergentmajorbulgaria.com",
       rank: 20,
       backlinks: 3647,

@@ -137,17 +137,17 @@ SearchAtlas код, няма тяхно лого/име в продукта, н�
 
 ### 2.9 Файлова карта (най-важните нови/променени пътища)
 
-| Модул | Основни пътища |
-|---|---|
+| Модул                      | Основни пътища                                                                                                                                                                                                       |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | AI Visibility multi-engine | `src/server/lib/scrappa/llmAnswers.ts`, `src/server/features/ai-visibility/providers/scrappa.ts`, `src/server/lib/provider-access.ts`, `drizzle/sqlite/0097_rare_toro.sql`, `drizzle/pg/0075_petite_tyger_tiger.sql` |
-| Brand/citation scoring | `src/server/features/ai-visibility/services/brandScoring.ts` |
-| Citation win-back | `src/server/features/ai-visibility/services/aiVisibilityWinback.ts`, `src/routes/_app/p/$projectId/ai-visibility/prompts/$promptId.tsx` |
-| OTTO fix packs | `src/server/features/audit/fixRecommendations.ts`, `src/server/features/audit/services/fixPacks.ts`, `fixPackExport.ts`, `src/client/features/audit/results/OttoRecommendationsView.tsx` |
-| Content Genius-lite | `src/server/features/content/{briefs,coverage,articles,serpSource}.ts`, `src/serverFunctions/content.ts`, `src/routes/_app/p/$projectId/content-brief.tsx` |
-| Atlas Agent | `src/server/features/agent/{instructions,actionPlanTools,actionPlanCapture,turnModel,runAgent}.ts`, `src/shared/agentActionPlan.ts`, `src/client/features/agent/ActionPlanCard.tsx` |
-| Branding | `src/server/features/reports/branding.ts`, `sharePage.tsx`, `reportSocialImage.tsx`, `src/client/features/settings/BrandingSettings.tsx` |
-| Weekly report | `src/server/features/weekly-report/{weeklyReportVisibility,weeklyReportFixes,weeklyReportContent}.ts` |
-| RE артефакти | `docs/searchatlas/{spec,feature-map,ui-map,mcp-notes}.md`, `docs/searchatlas/pages/*.md`, `scripts/searchatlas/{fetch_pages,extract_routes}.py` |
+| Brand/citation scoring     | `src/server/features/ai-visibility/services/brandScoring.ts`                                                                                                                                                         |
+| Citation win-back          | `src/server/features/ai-visibility/services/aiVisibilityWinback.ts`, `src/routes/_app/p/$projectId/ai-visibility/prompts/$promptId.tsx`                                                                              |
+| OTTO fix packs             | `src/server/features/audit/fixRecommendations.ts`, `src/server/features/audit/services/fixPacks.ts`, `fixPackExport.ts`, `src/client/features/audit/results/OttoRecommendationsView.tsx`                             |
+| Content Genius-lite        | `src/server/features/content/{briefs,coverage,articles,serpSource}.ts`, `src/serverFunctions/content.ts`, `src/routes/_app/p/$projectId/content-brief.tsx`                                                           |
+| Atlas Agent                | `src/server/features/agent/{instructions,actionPlanTools,actionPlanCapture,turnModel,runAgent}.ts`, `src/shared/agentActionPlan.ts`, `src/client/features/agent/ActionPlanCard.tsx`                                  |
+| Branding                   | `src/server/features/reports/branding.ts`, `sharePage.tsx`, `reportSocialImage.tsx`, `src/client/features/settings/BrandingSettings.tsx`                                                                             |
+| Weekly report              | `src/server/features/weekly-report/{weeklyReportVisibility,weeklyReportFixes,weeklyReportContent}.ts`                                                                                                                |
+| RE артефакти               | `docs/searchatlas/{spec,feature-map,ui-map,mcp-notes}.md`, `docs/searchatlas/pages/*.md`, `scripts/searchatlas/{fetch_pages,extract_routes}.py`                                                                      |
 
 ---
 
@@ -156,25 +156,25 @@ SearchAtlas код, няма тяхно лого/име в продукта, н�
 Пълният шаблон е `deploy/standalone/.env.example`. Стойности се задават локално — **никога не
 се commit-ват**. Долната таблица показва само имената и ролята им.
 
-| Променлива | Роля / поведение |
-|---|---|
-| `LITESCRAPE_API_KEY` | Ключ за LiteScrape (organic SERP, ChatGPT, Gemini, AI Overview, AI Mode). Без него тези пътища са недостъпни. |
-| `SCRAPPA_API_KEY` | Ключ за Scrappa (`/llm-answers/multi`, `/ubersuggest/*`). Носи `naver`/`brave` и per-engine fallback за 4-те LiteScrape engines. |
-| `SERP_PROVIDER` | При `litescrape` research SERP-овете минават през LiteScrape. Празно → default provider-ът на инсталацията. |
-| `AI_VISIBILITY_PROVIDER` | Основен provider за AI visibility; при `scrappa` се включва multi-engine матрицата. Не изключва per-engine fallback-а. |
-| `BACKLINKS_PROVIDER` | При `scrappa` — backlinks summary/rows/referring domains. |
-| `KEYWORD_VOLUME_PROVIDER` | При `scrappa` — volume/CPC/difficulty. |
-| `OPENROUTER_API_KEY` | **Gated** LLM за Content Genius (brief enrichment, article) и Agent LLM стъпки. Липсва → функциите се disable-ват с ясно съобщение; AI Visibility работи без него. |
-| `OPENROUTER_BASE_URL` / `OPENROUTER_MODEL` | Опционален OpenAI-compatible endpoint/модел (при празно → OpenRouter default). |
-| `APP_TITLE` | Бранд заглавие по подразбиране (share page, og/twitter title). Празно → OpenSEO стойност. |
-| `APP_LOGO_URL` | https URL или път на сайта за логото на share страниците и social изображенията. |
-| `APP_ACCENT` | Hex цвят за акцента на share страниците/social изображенията. |
-| `AUTH_MODE` | `password` (email/парола, първият посетител става админ) или `local_noauth` (само за частни мрежи). |
-| `BETTER_AUTH_URL` | Публичният URL на инсталацията (при `AUTH_MODE=password`). |
-| `PORT` | Порт на app-а. За тази инсталация/сервиз: **8125** (по подразбиране в шаблона — 3001). |
-| `DATAFORSEO_API_KEY` / `TREG_API_TOKEN` | SEO данни (keyword, backlink, rank, audit). Виж `docs/DATAFORSEO_API_KEY.md`. |
-| `STORAGE_ACCESS_KEY` / `STORAGE_SECRET_KEY` | Собствени storage credentials (налазват се преди първи старт). |
-| `CRAWLER_ACCESS_SECRET` | Опционален, 32+ случайни знака; криптира запазени Shopify crawler подписи. |
+| Променлива                                  | Роля / поведение                                                                                                                                                   |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `LITESCRAPE_API_KEY`                        | Ключ за LiteScrape (organic SERP, ChatGPT, Gemini, AI Overview, AI Mode). Без него тези пътища са недостъпни.                                                      |
+| `SCRAPPA_API_KEY`                           | Ключ за Scrappa (`/llm-answers/multi`, `/ubersuggest/*`). Носи `naver`/`brave` и per-engine fallback за 4-те LiteScrape engines.                                   |
+| `SERP_PROVIDER`                             | При `litescrape` research SERP-овете минават през LiteScrape. Празно → default provider-ът на инсталацията.                                                        |
+| `AI_VISIBILITY_PROVIDER`                    | Основен provider за AI visibility; при `scrappa` се включва multi-engine матрицата. Не изключва per-engine fallback-а.                                             |
+| `BACKLINKS_PROVIDER`                        | При `scrappa` — backlinks summary/rows/referring domains.                                                                                                          |
+| `KEYWORD_VOLUME_PROVIDER`                   | При `scrappa` — volume/CPC/difficulty.                                                                                                                             |
+| `OPENROUTER_API_KEY`                        | **Gated** LLM за Content Genius (brief enrichment, article) и Agent LLM стъпки. Липсва → функциите се disable-ват с ясно съобщение; AI Visibility работи без него. |
+| `OPENROUTER_BASE_URL` / `OPENROUTER_MODEL`  | Опционален OpenAI-compatible endpoint/модел (при празно → OpenRouter default).                                                                                     |
+| `APP_TITLE`                                 | Бранд заглавие по подразбиране (share page, og/twitter title). Празно → OpenSEO стойност.                                                                          |
+| `APP_LOGO_URL`                              | https URL или път на сайта за логото на share страниците и social изображенията.                                                                                   |
+| `APP_ACCENT`                                | Hex цвят за акцента на share страниците/social изображенията.                                                                                                      |
+| `AUTH_MODE`                                 | `password` (email/парола, първият посетител става админ) или `local_noauth` (само за частни мрежи).                                                                |
+| `BETTER_AUTH_URL`                           | Публичният URL на инсталацията (при `AUTH_MODE=password`).                                                                                                         |
+| `PORT`                                      | Порт на app-а. За тази инсталация/сервиз: **8125** (по подразбиране в шаблона — 3001).                                                                             |
+| `DATAFORSEO_API_KEY` / `TREG_API_TOKEN`     | SEO данни (keyword, backlink, rank, audit). Виж `docs/DATAFORSEO_API_KEY.md`.                                                                                      |
+| `STORAGE_ACCESS_KEY` / `STORAGE_SECRET_KEY` | Собствени storage credentials (налазват се преди първи старт).                                                                                                     |
+| `CRAWLER_ACCESS_SECRET`                     | Опционален, 32+ случайни знака; криптира запазени Shopify crawler подписи.                                                                                         |
 
 ---
 
@@ -235,21 +235,21 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8125    # очаква
 Причини: липса на OAuth app credentials и данни за рекламните/локалните акаунти, обем и
 YAGNI, както и легалната граница на пасивния RE (`docs/searchatlas/spec.md` §8, план risk #7).
 
-| Изключено | Причина |
-|---|---|
-| Smart Ads / OTTO PPC / Meta Ad Studio (Google Ads кампании, бюджети, RSA копи, negative keywords) | Нужни са Google Ads/Meta app credentials и ad-account данни, които нямаме. |
-| GBP Galactic автоматизация (AI review отговори, publish/unpublish, citations NAP подавания, heatmap snapshots) | Нужни са Google Business Profile OAuth + платени citation мрежи; остават само read-only GBP tools (`src/server/mcp/tools/local-seo-tools.ts`). |
-| Website Studio (AI site/landing builder, custom домейни/SSL, CDN publishing, lead forms) | Хостинг/CDN/домейн инфраструктура + YAGNI. |
-| Social Hub (scheduling, AI captions/images, publishing) | Няма social OAuth в v1. |
-| Cloud Stack / Signal Genesys / Press Releases / Digital PR | Платени placement мрежи и inbox OAuth; публично документирани само `cs_create`/`cs_build`. |
-| LinkLab publisher marketplace, Authority Building като отделен surface | Четем backlink данни през `backlink-provider.ts`; не управляваме marketplace. |
-| OTTO install/diagnostics, schema deploy, pixel, CMS push | Audit-ът ни е crawl-and-report; fix-овете излизат като fix-pack за човек (фаза 3), не се пише по клиентски сайтове. |
-| 220–500 tool breadth, 21 namespace-а, `/mcp/lite/`, community endpoint, per-product JWT auth | Пазим един `/mcp` endpoint + OAuth/API key и растем само по фазите. |
-| AI visibility sentiment analysis, Fact Check, Agent Analytics, пълен Prompt Simulator, Answer Engine Insights / Prompt Volumes, QUEST | Не са в плана — backlog, не се обещават в UI. |
-| Content Genius SCHOLAR 12-дименсионен grader, 15+ microagents, Topical Maps, CMS publishing, Brand Vault | v1 proxy е brief + coverage + article; не се твърди SCHOLAR паритет. |
-| Report Builder AI Storytelling, Portfolio Summary, 40+ source матрица, full-report-v2 | Weekly report секциите (visibility trend + top fixes) са v1 обхватът. |
-| White-label client portals, branded dashboards, host swapping, Universal Credits / HDC billing UI | v1 брандира share страница + social image + report heading; няма собствена валутна система (съществуващият `researchSpend.ts` метринг остава). |
-| GSC 15+ report страници, Site Explorer ad/competitor страници, keyword gap, brand radar, 3D crawl визуализация, email alerts | Наблюдавани в техните routes, но извън шестте клонирани модула. |
+| Изключено                                                                                                                             | Причина                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Smart Ads / OTTO PPC / Meta Ad Studio (Google Ads кампании, бюджети, RSA копи, negative keywords)                                     | Нужни са Google Ads/Meta app credentials и ad-account данни, които нямаме.                                                                     |
+| GBP Galactic автоматизация (AI review отговори, publish/unpublish, citations NAP подавания, heatmap snapshots)                        | Нужни са Google Business Profile OAuth + платени citation мрежи; остават само read-only GBP tools (`src/server/mcp/tools/local-seo-tools.ts`). |
+| Website Studio (AI site/landing builder, custom домейни/SSL, CDN publishing, lead forms)                                              | Хостинг/CDN/домейн инфраструктура + YAGNI.                                                                                                     |
+| Social Hub (scheduling, AI captions/images, publishing)                                                                               | Няма social OAuth в v1.                                                                                                                        |
+| Cloud Stack / Signal Genesys / Press Releases / Digital PR                                                                            | Платени placement мрежи и inbox OAuth; публично документирани само `cs_create`/`cs_build`.                                                     |
+| LinkLab publisher marketplace, Authority Building като отделен surface                                                                | Четем backlink данни през `backlink-provider.ts`; не управляваме marketplace.                                                                  |
+| OTTO install/diagnostics, schema deploy, pixel, CMS push                                                                              | Audit-ът ни е crawl-and-report; fix-овете излизат като fix-pack за човек (фаза 3), не се пише по клиентски сайтове.                            |
+| 220–500 tool breadth, 21 namespace-а, `/mcp/lite/`, community endpoint, per-product JWT auth                                          | Пазим един `/mcp` endpoint + OAuth/API key и растем само по фазите.                                                                            |
+| AI visibility sentiment analysis, Fact Check, Agent Analytics, пълен Prompt Simulator, Answer Engine Insights / Prompt Volumes, QUEST | Не са в плана — backlog, не се обещават в UI.                                                                                                  |
+| Content Genius SCHOLAR 12-дименсионен grader, 15+ microagents, Topical Maps, CMS publishing, Brand Vault                              | v1 proxy е brief + coverage + article; не се твърди SCHOLAR паритет.                                                                           |
+| Report Builder AI Storytelling, Portfolio Summary, 40+ source матрица, full-report-v2                                                 | Weekly report секциите (visibility trend + top fixes) са v1 обхватът.                                                                          |
+| White-label client portals, branded dashboards, host swapping, Universal Credits / HDC billing UI                                     | v1 брандира share страница + social image + report heading; няма собствена валутна система (съществуващият `researchSpend.ts` метринг остава). |
+| GSC 15+ report страници, Site Explorer ad/competitor страници, keyword gap, brand radar, 3D crawl визуализация, email alerts          | Наблюдавани в техните routes, но извън шестте клонирани модула.                                                                                |
 
 ### 5.2 Engine матрица: нашите 6+4 срещу техните 9 платформи
 
@@ -258,16 +258,16 @@ Claude, Muse, DeepSeek, Grok (`docs/searchatlas/pages/pricing.md`).
 
 Какво реално се serve-ва в този клон:
 
-| Engine | Provider(и) в клона | Бележка |
-|---|---|---|
-| ChatGPT | LiteScrape (основен), Scrappa (fallback/матрица) | — |
-| Gemini | LiteScrape (основен), Scrappa (fallback/матрица) | — |
-| Google AI Overviews | LiteScrape (основен), Scrappa (fallback/матрица) | — |
-| Google AI Mode | LiteScrape (основен), Scrappa (fallback/матрица) | — |
-| Naver | Scrappa (само) | Ново в този branch (`ai_trackers.naver`). |
-| Brave | Scrappa (само) | Ново в този branch (`ai_trackers.brave`). |
-| Claude, Perplexity | DataForSEO LLM Responses API (съществуващ provider) / Cloro, ако е конфигуриран | Не са LiteScrape/Scrappa engines; остават през съществуващите provider-и. |
-| **Copilot, Perplexity-on-demand, Muse, Grok** | **не се serve-ват** от LiteScrape/Scrappa в v1 | Документирано ограничение (spec.md §0.2, план risk #3); engine, който не може да се обслужи, връща явна unsupported грешка, не silent fallback. |
+| Engine                                        | Provider(и) в клона                                                             | Бележка                                                                                                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| ChatGPT                                       | LiteScrape (основен), Scrappa (fallback/матрица)                                | —                                                                                                                                               |
+| Gemini                                        | LiteScrape (основен), Scrappa (fallback/матрица)                                | —                                                                                                                                               |
+| Google AI Overviews                           | LiteScrape (основен), Scrappa (fallback/матрица)                                | —                                                                                                                                               |
+| Google AI Mode                                | LiteScrape (основен), Scrappa (fallback/матрица)                                | —                                                                                                                                               |
+| Naver                                         | Scrappa (само)                                                                  | Ново в този branch (`ai_trackers.naver`).                                                                                                       |
+| Brave                                         | Scrappa (само)                                                                  | Ново в този branch (`ai_trackers.brave`).                                                                                                       |
+| Claude, Perplexity                            | DataForSEO LLM Responses API (съществуващ provider) / Cloro, ако е конфигуриран | Не са LiteScrape/Scrappa engines; остават през съществуващите provider-и.                                                                       |
+| **Copilot, Perplexity-on-demand, Muse, Grok** | **не се serve-ват** от LiteScrape/Scrappa в v1                                  | Документирано ограничение (spec.md §0.2, план risk #3); engine, който не може да се обслужи, връща явна unsupported грешка, не silent fallback. |
 
 Т.е. нашата матрица е **4 LiteScrape + 6 Scrappa (вкл. naver/brave) = 6 уникални engines** в
 AI_VISIBILITY_ENGINE_MATRIX, плюс съществуващите DataForSEO/Cloro покрития — срещу техните 9
@@ -277,7 +277,7 @@ AI_VISIBILITY_ENGINE_MATRIX, плюс съществуващите DataForSEO/Cl
 
 ## 6. Легални бележки
 
-- **Само функционалност.** Клонира се *функционалност и структура* по публично документиран
+- **Само функционалност.** Клонира се _функционалност и структура_ по публично документиран
   модел (маркетинг страници, публични JS chunks, публична MCP документация). Не се копира код,
   не се копират текстове/маркетинг копи, не се копира дизайн pixel-по-pixel (UI е inspired-by).
 - **Без trademark и брандинг.** Името и логото на Search Atlas не влизат в продукта; брандът е

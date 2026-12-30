@@ -138,13 +138,10 @@ export async function postLitescrape(
     }
 
     if (
-      (TRANSIENT_STATUSES.has(response.status) ||
-        response.status === 429) &&
+      (TRANSIENT_STATUSES.has(response.status) || response.status === 429) &&
       attempt < LITESCRAPE_MAX_RETRIES
     ) {
-      const retryAfter = parseRetryAfterMs(
-        response.headers.get("retry-after"),
-      );
+      const retryAfter = parseRetryAfterMs(response.headers.get("retry-after"));
       await sleep(
         retryAfter ?? LITESCRAPE_RETRY_BACKOFF_MS * 2 ** attempt,
         signal,

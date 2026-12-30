@@ -194,13 +194,11 @@ describe("LiteScrape live SERP", () => {
 
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn<typeof fetch>()
-        .mockResolvedValue(
-          new Response(JSON.stringify({ error: "Invalid API key" }), {
-            status: 401,
-          }),
-        ),
+      vi.fn<typeof fetch>().mockResolvedValue(
+        new Response(JSON.stringify({ error: "Invalid API key" }), {
+          status: 401,
+        }),
+      ),
     );
     await expect(
       fetchLitescrapeLiveSerp({

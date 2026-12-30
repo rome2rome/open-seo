@@ -102,9 +102,7 @@ export async function fetchLitescrapeLiveSerp(
     );
     if (billed) billedRequests++;
     const parsed = parseLitescrapeGoogleSearch(json);
-    items.push(
-      ...mapLitescrapeOrganicResults(parsed.organic_results),
-    );
+    items.push(...mapLitescrapeOrganicResults(parsed.organic_results));
   }
 
   const byRank = items

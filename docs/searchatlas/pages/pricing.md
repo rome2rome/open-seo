@@ -1,14 +1,9 @@
 # https://searchatlas.com/pricing/
 
-
- 
- 
-                   
 Search Atlas Pricing &amp; Subscription Plans | Search Atlas
-         
- 
+
 Search Atlas runs your marketing across every channel and fixes what breaks while you sleep
- 
+
 Features
 OTTO SEO
 Why Us
@@ -62,13 +57,13 @@ View all 25+ features
 All-in-one platform
 Replace your SEO stack in one login
 Audit
-, 
+,
 write
-, 
+,
 build links
-, and 
+, and
 deploy OTTO fixes
- from a single workspace.
+from a single workspace.
 Start free for 7 days
 $0 today · Cancel anytime
 Activate OTTO SEO
@@ -81,21 +76,21 @@ Knowledge Base
 Switch OTTO on and your SEO runs itself
 The AI that runs your SEO and fixes what breaks before you notice.
 Explore OTTO SEO
-  
-Pick a Plan &amp; 
+
+Pick a Plan &amp;
 Take Your Week Back
 Start with Growth
 7-day trial + free 1-on-1 onboarding
 Every plan includes Borg
- · Your AI team workspace, running on your Universal Credits
+· Your AI team workspace, running on your Universal Credits
 Monthly
-Annual 
+Annual
 Save 20%
 Starter
 Run Search Atlas on one brand
 $
 99
- /mo
+/mo
 billed monthly
 50,000
 Universal Credits
@@ -112,9 +107,9 @@ AI Visibility: 1 project, 2 providers, 500 credits
 Connect and publish to any CMS
 Core Search Atlas Execution
 1
- 
+
 Site
- Powered by OTTO
+Powered by OTTO
 Plan Limits
 Tracked Keywords
 2,000
@@ -137,7 +132,7 @@ Recommended
 The full growth engine for teams
 $
 199
- /mo
+/mo
 billed monthly
 120,000
 Universal Credits
@@ -154,9 +149,9 @@ Meta + Google Ad Studio
 2 projects · 1000000 seats
 Core Search Atlas Execution
 2
- 
+
 Sites
- Powered by OTTO
+Powered by OTTO
 Plan Limits
 Tracked Keywords
 3,500
@@ -179,7 +174,7 @@ Pro
 Package Search Atlas into your client offering
 $
 399
- /mo
+/mo
 billed monthly
 400,000
 Universal Credits
@@ -190,14 +185,15 @@ Your 400,000 monthly Universal Credits can cover this combination, for example:
 Each rank refresh costs 5 UC. Rank checks count refreshes, not unique tracked keywords.
 Start with Pro
 Everything in Growth, plus:
-+ Copilot, Perplexity, Claude, Muse &amp; Grok (9 AI platforms)
-White-label dashboards and reporting
-4 projects · 1000000 seats
-Core Search Atlas Execution
-4
- 
+
+- Copilot, Perplexity, Claude, Muse &amp; Grok (9 AI platforms)
+  White-label dashboards and reporting
+  4 projects · 1000000 seats
+  Core Search Atlas Execution
+  4
+
 Sites
- Powered by OTTO
+Powered by OTTO
 Plan Limits
 Tracked Keywords
 6,000
@@ -218,13 +214,12 @@ Borg access included
 Uses your Universal Credits
 Agency
 Capacity for a full client portfolio
-from 
+from
 $
 999
- /mo
+/mo
 billed monthly
-1,000,000
-+
+1,000,000 +
 Universal Credits
 Your 1,000,000+ monthly Universal Credits can cover this combination, for example:
 900 premium AI articles
@@ -240,9 +235,9 @@ Priority support eligibility
 5 Implementation Hours on Annual Plans
 Core Search Atlas Execution
 10
- 
+
 Sites
- Powered by OTTO
+Powered by OTTO
 Plan Limits
 Tracked Keywords
 50,000
@@ -264,7 +259,7 @@ Uses your Universal Credits
 Universal Credit top-ups: $1 per 1,000 UC.
 Your plan’s monthly UC are used first, then purchased UC. Purchased UC never expire.
 Hyperdrive credits (HDC) are separate: $1 per credit.
-Every plan includes 
+Every plan includes
 Borg
 A whole team of AI agents that work in the background. They research, build, watch your campaigns and bring you the results to approve
 Search Atlas projects
@@ -303,11 +298,11 @@ Connected to your Search Atlas projects and Brand Vault. Runs on the Universal C
 Start 7-day trial
 Compare Plans
 Need the exact limits and features? Compare the capabilities
- 
+
 that change as you move up
 View full feature comparison
 Monthly
-Annual 
+Annual
 Save 20%
 Starter
 ·
@@ -329,7 +324,7 @@ $
 Start with Pro
 Agency
 ·
-from 
+from
 $
 999
 /mo
@@ -395,13 +390,13 @@ AI Visibility &amp; Ads
 AI Visibility
 1 project, 2 providers, 500 credits
 ChatGPT, Gemini, Google AI Mode, DeepSeek
-; 
+;
 2 projects / 3,500 credits
 ChatGPT, Gemini, Google AI Mode, Copilot, Perplexity, Claude, Muse, DeepSeek, Grok
-; 
+;
 4 projects / 20,000 credits
 ChatGPT, Gemini, Google AI Mode, Copilot, Perplexity, Claude, Muse, DeepSeek, Grok
-; 
+;
 1,000,000 projects / 50,000 credits
 Meta + Google Ad Studios
 Not included
@@ -479,39 +474,39 @@ Run a full portfolio
 Run more clients, projects, users, and credits with portfolio-level capacity and priority support.
 Everything in Pro
 Talk to Sales
-“What made me choose Search Atlas was seeing a single platform that actually 
+“What made me choose Search Atlas was seeing a single platform that actually
 brought automation to the full process.
- The idea of having a built-in Search Atlas brain for SEO, instead of stitching together dozens of tools, immediately stood out.”
+The idea of having a built-in Search Atlas brain for SEO, instead of stitching together dozens of tools, immediately stood out.”
 Yvonne Becker
 Co-founder
- at 
+at
 Chief AI Advisors
-“Being able to release and resolve all these issues with meta and alt images has been incredible. 
+“Being able to release and resolve all these issues with meta and alt images has been incredible.
 It has cut our time in more than half.
- We thought we had it good, and it turns out it could have been better.”
+We thought we had it good, and it turns out it could have been better.”
 Victor Macias
 Co-founder and strategic lead
- at 
+at
 MVM Management
-“We’re canceling Ahrefs, Majestic SEO, Semrush, and others. You need to check out this tool, like GHL before everyone knew. 
+“We’re canceling Ahrefs, Majestic SEO, Semrush, and others. You need to check out this tool, like GHL before everyone knew.
 I haven’t seen anything make ranking this easy. If you offer SEO, it cuts 90% of the grunt work.”
 Frankie Fihn
 Founder
- at 
+at
 Beyond Agency Profits
-“If you’re serious about staying ahead in SEO, Search Atlas is where you need to be. 
+“If you’re serious about staying ahead in SEO, Search Atlas is where you need to be.
 It’s the most innovative, forward-thinking platform I’ve used.
- It combines everything you need to rank with tools you didn’t even know you needed.”
+It combines everything you need to rank with tools you didn’t even know you needed.”
 Josh Nelson
 CEO &amp; Founder
- at 
+at
 Plumbing &amp; HVAC SEO
-“Search Atlas helped me understand what to focus on, why it really mattered, 
+“Search Atlas helped me understand what to focus on, why it really mattered,
 and then guided the actual execution.
- Instead of guessing at keywords or content or optimization, I had direction.”
+Instead of guessing at keywords or content or optimization, I had direction.”
 Jacqueline Crider
 Owner
- at 
+at
 PBJ Mortgage &amp; Financial Mastery Simplified
 Included with every trial
 Free 1-on-1 onboarding
@@ -531,7 +526,7 @@ Yes, every plan connects and publishes to any CMS, including WordPress, Shopify,
 What does Agency / Enterprise add?
 Portfolio-level capacity: more projects, seats, and credits, client portals and branded dashboards, keyword tracking, and priority support eligibility.
 Search Atlas + Borg in one plan
-Buy 
+Buy
 more execution
 , not more software
 Start with Growth and put Universal Credits to work across SEO, AI visibility, paid ads, and Borg AI agents
@@ -544,17 +539,17 @@ Recommended
 Growth
 7-day trial + free onboarding
 Growth
- ·
- 
+·
+
 $
 199
-/mo 
+/mo
 billed monthly
- ·
- 
+·
+
 7-day trial + free onboarding
 Start for free
-  
+
 The Search Atlas Team
 About Us
 Careers
@@ -611,24 +606,23 @@ Terms of Use
 Privacy Policy
 Data Privacy Agreement
 Refund Policy
-© All copyrights reserved, Search Atlas 
+© All copyrights reserved, Search Atlas
 2026
- 
+
 Recommended
 Growth
 7-day trial + free onboarding
 Growth
- ·
- 
+·
+
 $
 199
 /mo billed monthly ·
- 
+
 7-day trial + free onboarding
 Start for free
-                                           
+
 seo, local seo, ppc, link building, chatgpt, google, technical seo, content marketing, keyword research, rank tracking, generative engine optimization, cms, digital marketing, ai search, organic search, google business profile, google search console, digital pr, roi, search engine optimization, serp, consulting, google analytics, moz, machine learning, ecommerce seo, ahrefs, semrush, moz pro, se ranking, screaming frog, keysearch, surfer, brightlocal, seo agency, seo platforms, seo agencies, google keyword planner, seo software, site audit, backlink analysis, seo powersuite, looker studio, competitor analysis, search engine, se ranking pricing, broken links, content, competitor, content audits, meta description, optimization, keyword, internal links
 Related Pages:
 otto seo
 searchatlas keyword researcher, atlas search pricing, otto cost, atlas reporting tool, otto seo by search atlas, seo software platform, monthly kit for website seo content marketing, atlasseo, seo automation platform pricing, atlas pricing, otto search atlas, seo content software, atlas search, 1 seo software, seo platform for agencies, atlas sales tool, atlas seo 2024, search atlas seo, seo atlas, otto seo searchatlas, site atlas, search atlas, searchatlas, atlassearch, searchlight seo tool, seo subscriptions, search metrics pricing, seo software cost, site search pricing, atlas resources, white label seo pricing, searchatlas content optimizer, searchatlas domain authority checker, search atlas pricing, atlas seo, agency seo software, otto seo, seo tool pricing, localseosoftware, seo content platform, seo subscription, searchatlas blog ideas generator, searchatlas backlink analyzer, search atlas otto, searchatlas seo software, ahrefs standard subscription, searchatlas backlink checker, atlas data privacy, best seo software for agencies free trial, atlas tool, seo software suite, searchlight seo software, ahrefs pricing, warp unlimited key generator, seo software discount, search atlas chrome extension, canva pro team link, searchsalad, search atlast, subscription site seo, atlas content, search atlas reviews, subscription website seo, atlas subscription, keyword surfer chrome extension, atlas solutions pricing, deep atlas cost, otto.ai, semrush pricing, seo software trial, website traffic generator software, keyword atlas, seosoftware, agencies seo platform, seo software pricing, indooratlas pricing, check page seo, seo software agencies, search atlas login, seo software, search pricing, seo tracking software pricing, searchatlas reviews, what is atlas tool, otto deals, agency seo tools, complete seo software, atlas audit software, atlas agencies, seo subscription service, back link checker, keyword generator, profile creation sites, link building strategy 2024, ahrefs new pricing, searchvoat, atlas schema, seo tool subscription, otto chrome extension, altas tool, search atlas discount code, seo software price, otto discount, ottoseo, otto seo strategy, atlas cost, otto searchatlas, seo platform subscription, seo profiler cost, otto seo ai, atlas fee, seo abonnement, seo software prices, ahrefs starter plan, natlas search engine, search atlas review, searchatlas pricing, seo tools pricing, digital atlas web marketing, seo offers, seo platform pricing, seo management platform, enterprise seo pricing, otto price, seo fiyatlandırma, searchatlas otto, search for seo, atlas price, pricing search, seo tool price, seo pricing, enterprise keyword rankings, enterprise keyword ranking, analytics seo pricing, seo rets, seo wizard and monitoring tool, otto affiliate, otto ai seo, seo clarity pricing, atlas site, atlas vector search pricing, seo pricing plans, ahrefs keyword explorer, local seo, search atlas ai seo software, seo automation, automated seo, ai seo, ai seo tool, best seo, ai seo software
- 
