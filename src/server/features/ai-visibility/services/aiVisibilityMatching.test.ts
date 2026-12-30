@@ -39,6 +39,19 @@ describe("brand mentions", () => {
   });
 
   it.each([
+    ["Според Sergent Major, най-доброто...", ["Sergent Major"], true],
+    ["Scratches were found everywhere", ["Scratch"], false],
+    ["cupidity is not the brand", ["cupid"], false],
+    [
+      "Най-добрият е sergentmajor.bg днес",
+      ["sergent major", "sergentmajor.bg"],
+      true,
+    ],
+  ])("%s (names: %j) → mentioned: %s", (text, names, mentioned) => {
+    expect(aiMentionSpans(text, names).length > 0).toBe(mentioned);
+  });
+
+  it.each([
     ["acmeride.com", true],
     ["shop.acmeride.com", false],
   ])("bare name mentions a brand named %s: %s", (domain, mentioned) => {
@@ -97,6 +110,17 @@ describe("brand citations", () => {
       );
     },
   );
+});
+
+describe("owned domains", () => {
+  it.each([
+    ["www.SergentMajor.bg", "sergentmajor.bg", true],
+    ["shop.sergentmajor.bg", "sergentmajor.bg", true],
+    ["sergentmajor.bg.evil.com", "sergentmajor.bg", false],
+    ["sergentmajor.com", "sergentmajor.bg", false],
+  ])("ownedAiDomain(%s, %s) = %s", (host, domain, owned) => {
+    expect(ownedAiDomain(host, domain)).toBe(owned);
+  });
 });
 
 describe("branded prompt cohort", () => {
