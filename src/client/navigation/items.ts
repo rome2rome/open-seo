@@ -4,6 +4,7 @@ import {
   ChatsCircleIcon,
   MapPinIcon,
   ClipboardTextIcon,
+  NotePencilIcon,
   FileTextIcon,
   GlobeIcon,
   SquaresFourIcon,
@@ -167,6 +168,12 @@ export function getProjectNavGroups(
           to: "/p/$projectId/backlinks",
           params,
           icon: LinkIcon,
+        },
+        {
+          label: "Content Brief",
+          to: "/p/$projectId/content-brief",
+          params,
+          icon: NotePencilIcon,
         },
       ]).filter(
         (item) =>

@@ -84,6 +84,7 @@ const fullAccessRoutes = new Set([
   "/_app/p/$projectId/backlinks",
   "/_app/p/$projectId/brand-lookup",
   "/_app/p/$projectId/prompt-explorer",
+  "/_app/p/$projectId/content-brief",
   "/_app/p/$projectId/ai-visibility/research",
   "/_app/p/$projectId/reports/templates",
   "/_app/p/$projectId/wrapped",
