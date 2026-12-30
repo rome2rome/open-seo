@@ -40,7 +40,10 @@ import { projectPatch } from "./aiVisibilityMutation";
 import {
   hasCloroAccess,
   hasDataforseoAccess,
+  hasLitescrapeAccess,
 } from "@/server/lib/provider-access";
+import { litescrapeServesEngine } from "../providers/litescrape";
+import { LITESCRAPE_USD_PER_REQUEST } from "@/server/lib/litescrape/pricing";
 
 type Mode = "live" | "queued";
 
@@ -71,6 +74,24 @@ async function cloroPercent(
   return Math.min(100, Math.max(0, await getFeatureFlagNumber(flag, 0)));
 }
 
+/**
+ * LiteScrape answers live runs for the four engines it serves. Queued
+ * (scheduled) runs stay on DataForSEO or Cloro: a queued provider has to store
+ * a polling task, and the LiteScrape adapter is live-only.
+ */
+async function litescrapeEnabled(
+  engines: AiEngine[],
+  { locationCode }: Market,
+  mode: Mode,
+): Promise<boolean> {
+  if (mode !== "live") return false;
+  if (!engines.every(litescrapeServesEngine)) return false;
+  if (!isSupportedLocationCode(locationCode)) return false;
+  if (!(await hasLitescrapeAccess())) return false;
+  const provider = await getOptionalEnvValue("AI_VISIBILITY_PROVIDER");
+  return provider?.trim().toLowerCase() === "litescrape";
+}
+
 export async function aiProvider(
   engines: AiEngine[],
   market: Market,
@@ -78,7 +99,11 @@ export async function aiProvider(
   { scheduledRun = false } = {},
 ): Promise<SearchProvider> {
   const percent = await cloroPercent(engines, market, mode);
-  if (percent === 0) return "dataforseo";
+  if (percent === 0) {
+    return (await litescrapeEnabled(engines, market, mode))
+      ? "litescrape"
+      : "dataforseo";
+  }
   if (percent === 100) return "cloro";
   // Nobody approves a price before a scheduled run.
   if (scheduledRun)
@@ -99,6 +124,7 @@ export function aiAnswerUsd(
 ) {
   if (aiEngineUsesModelApi(engine)) return llmResponseUsd(engine, true);
   if (provider === "cloro") return cloroAiUsd(engine, mode);
+  if (provider === "litescrape") return LITESCRAPE_USD_PER_REQUEST;
   return mode === "live" ? AI_LIVE_RECORD_COST_USD : AI_RECORD_COST_USD;
 }
 

@@ -17,25 +17,18 @@ import {
 } from "@/server/lib/dataforseo/business";
 import {
   fetchBacklinksHistory,
-  fetchBacklinksRows,
-  fetchBacklinksSummary,
   fetchDomainPagesSummary,
-  fetchReferringDomains,
 } from "@/server/lib/dataforseo/backlinks";
 import {
   fetchDomainRankOverview,
   fetchKeywordIdeas,
-  fetchKeywordOverview,
   fetchKeywordSuggestions,
   fetchRankedKeywords,
   fetchRelatedKeywords,
   fetchRelevantPages,
   fetchSerpCompetitors,
 } from "@/server/lib/dataforseo/labs";
-import {
-  fetchAdsKeywordIdeas,
-  fetchAdsSearchVolume,
-} from "@/server/lib/dataforseo/google-ads";
+import { fetchAdsKeywordIdeas } from "@/server/lib/dataforseo/google-ads";
 import {
   fetchLocalSerp,
   postGoogleJobsTask,
@@ -46,6 +39,13 @@ import {
   postRankCheckTasks,
 } from "@/server/lib/dataforseo/serp";
 import { fetchLighthouseResult } from "@/server/lib/dataforseo/lighthouse";
+import {
+  adsSearchVolumeSource,
+  backlinksRowsSource,
+  backlinksSummarySource,
+  keywordOverviewSource,
+  referringDomainsSource,
+} from "@/server/lib/scrappa/sources";
 import { resolveGotoUrls } from "@/server/lib/dataforseo/appendix";
 import { fetchLlmResponse } from "@/server/lib/dataforseo/ai";
 import {
@@ -132,19 +132,19 @@ export function createDataforseoClient(customer: BillingCustomerContext) {
     backlinks: {
       summary: meter(
         customer,
-        fetchBacklinksSummary,
+        backlinksSummarySource,
         dataforseoPricing.backlinks.summary,
         "backlinks",
       ),
       rows: meter(
         customer,
-        fetchBacklinksRows,
+        backlinksRowsSource,
         dataforseoPricing.backlinks.rows,
         "backlinks",
       ),
       referringDomains: meter(
         customer,
-        fetchReferringDomains,
+        referringDomainsSource,
         dataforseoPricing.backlinks.referringDomains,
         "backlinks",
       ),
@@ -189,7 +189,7 @@ export function createDataforseoClient(customer: BillingCustomerContext) {
       ),
       adsSearchVolume: meter(
         customer,
-        fetchAdsSearchVolume,
+        adsSearchVolumeSource,
         dataforseoPricing.keywords.adsSearchVolume,
         "keyword_research",
       ),
@@ -299,7 +299,7 @@ export function createDataforseoClient(customer: BillingCustomerContext) {
       // rank_tracking when omitted.
       keywordOverview: meter(
         customer,
-        fetchKeywordOverview,
+        keywordOverviewSource,
         dataforseoPricing.labs.keywordOverview,
         "rank_tracking",
       ),

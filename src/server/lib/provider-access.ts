@@ -146,6 +146,17 @@ export async function hasLitescrapeAccess(): Promise<boolean> {
   return Boolean(await getOptionalEnvValue("LITESCRAPE_API_KEY"));
 }
 
+/** A fetch that reaches Scrappa authenticated, or null without a key. */
+export async function getScrappaFetch(): Promise<typeof fetch | null> {
+  const apiKey = await getOptionalEnvValue("SCRAPPA_API_KEY");
+  return apiKey ? withHeader("X-API-KEY", apiKey) : null;
+}
+
+/** Whether Scrappa is configured for this deployment. */
+export async function hasScrappaAccess(): Promise<boolean> {
+  return Boolean(await getOptionalEnvValue("SCRAPPA_API_KEY"));
+}
+
 const KEY_ENV: Record<OpenSeoProvider, string> = {
   dataforseo: "DATAFORSEO_API_KEY",
   context: "CONTEXT_API_KEY",

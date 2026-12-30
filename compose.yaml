@@ -21,6 +21,9 @@ services:
       - DATAFORSEO_API_KEY=${DATAFORSEO_API_KEY}
       # Optional: LiteScrape organic SERP research ($0.15/1k requests).
       - LITESCRAPE_API_KEY=${LITESCRAPE_API_KEY:-}
+      - SCRAPPA_API_KEY=${SCRAPPA_API_KEY:-}
+      - BACKLINKS_PROVIDER=${BACKLINKS_PROVIDER:-}
+      - KEYWORD_VOLUME_PROVIDER=${KEYWORD_VOLUME_PROVIDER:-}
       # Optional: buy DataForSEO calls through treg.to instead of your own key.
       - TREG_API_TOKEN=${TREG_API_TOKEN:-}
       # Optional: Google Search Console. See

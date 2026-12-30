@@ -21,6 +21,7 @@ import type { ErrorCode } from "@/shared/error-codes";
 import type { ParsedAiAnswer } from "./aiEvidence";
 import { cloroLiveAnswers, postCloroAnswers, readCloroAnswer } from "./cloro";
 import { dataforseo, modelSearch } from "./dataforseo";
+import { litescrape as litescrapeProvider } from "./litescrape";
 
 export type AiReservation = SearchHold & {
   /** Absent on reservations checkpointed under delivery-based billing. */
@@ -115,9 +116,10 @@ const providers: Partial<Record<SearchProvider, AiSearchProvider>> = {
     submit: postCloroAnswers,
     poll: readCloroAnswer,
   },
+  litescrape: litescrapeProvider,
 };
 
-/** AI visibility has no LiteScrape adapter: a task saved under another provider is a bug. */
+/** A provider with no adapter (or one not registered) cannot serve a saved task. */
 function aiProviderFor(provider: SearchProvider): AiSearchProvider {
   const adapter = providers[provider];
   if (!adapter) {

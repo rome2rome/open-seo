@@ -64,9 +64,19 @@ vi.mock("@/server/billing/subscription", async (importOriginal) => {
   };
 });
 
-vi.mock("@/server/lib/runtime-env", () => ({
-  isHostedServerAuthMode: isHostedServerAuthModeMock,
-}));
+vi.mock("@/server/lib/runtime-env", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/server/lib/runtime-env")>();
+  return {
+    ...actual,
+    isHostedServerAuthMode: isHostedServerAuthModeMock,
+    // The Scrappa sources imported by the client read their opt-in here;
+    // only the DataForSEO key resolves, everything else stays unset.
+    getOptionalEnvValue: async (name: string) =>
+      name === "DATAFORSEO_API_KEY" ? "test" : undefined,
+    getRequiredEnvValue: async () => "test",
+  };
+});
 
 vi.mock("@/server/lib/posthog", () => ({
   captureServerEvent: vi.fn(),

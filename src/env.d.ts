@@ -153,8 +153,12 @@ declare namespace Cloudflare {
     TREG_API_TOKEN?: string;
     // Hosted production uses Flagship. Other deployments opt in separately.
     CLORO_API_KEY?: string;
-    SERP_PROVIDER?: "dataforseo" | "cloro";
-    AI_VISIBILITY_PROVIDER?: "dataforseo" | "cloro";
+    LITESCRAPE_API_KEY?: string;
+    SCRAPPA_API_KEY?: string;
+    SERP_PROVIDER?: "dataforseo" | "cloro" | "litescrape";
+    AI_VISIBILITY_PROVIDER?: "dataforseo" | "cloro" | "litescrape";
+    BACKLINKS_PROVIDER?: "dataforseo" | "scrappa";
+    KEYWORD_VOLUME_PROVIDER?: "dataforseo" | "scrappa";
     LOCAL_RANK_WORKFLOW: Workflow<
       Parameters<
         // oxlint-disable-next-line typescript-eslint/consistent-type-imports -- preserve ambient Env augmentation
