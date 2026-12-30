@@ -7,7 +7,7 @@ export const CLORO_USD_PER_CREDIT = 0.00031;
 // https://cloro.com/docs/guides/providers
 // AI Overview includes one Google page (3) and the overview add-on (2).
 export function cloroAiUsd(
-  engine: Exclude<AiEngine, AiModelApiEngine>,
+  engine: Exclude<AiEngine, AiModelApiEngine | "naver" | "brave">,
   mode: "live" | "queued",
 ) {
   const base = engine === "chatgpt" || engine === "google_ai_overview" ? 5 : 4;

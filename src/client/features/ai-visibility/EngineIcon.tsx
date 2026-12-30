@@ -66,6 +66,32 @@ function AiModeIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+function Monogram({
+  letter,
+  ...props
+}: SVGProps<SVGSVGElement> & { letter: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      {...props}
+    >
+      <text
+        x="12"
+        y="18"
+        textAnchor="middle"
+        fontSize="18"
+        fontWeight="700"
+        fontFamily="system-ui, sans-serif"
+      >
+        {letter}
+      </text>
+    </svg>
+  );
+}
+
 export function EngineIcon({
   engine,
   ...props
@@ -75,5 +101,7 @@ export function EngineIcon({
   if (engine === "google_ai_mode") return <AiModeIcon {...props} />;
   if (engine === "claude") return <ClaudeIcon {...props} />;
   if (engine === "perplexity") return <Mark paths={PERPLEXITY} {...props} />;
+  if (engine === "naver") return <Monogram letter="N" {...props} />;
+  if (engine === "brave") return <Monogram letter="B" {...props} />;
   return <Mark paths={GOOGLE} {...props} />;
 }

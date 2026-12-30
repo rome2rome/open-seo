@@ -15,6 +15,17 @@ describe("AI tracker input boundary", () => {
       expect(aiTrackerPatchSchema.safeParse(patch).success).toBe(false);
     }
   });
+  it("accepts Naver and Brave engines and filters", () => {
+    expect(
+      aiTrackerPatchSchema.parse({ engines: ["naver", "brave"] }).engines,
+    ).toEqual(["naver", "brave"]);
+    expect(
+      aiResultsSchema.parse({
+        projectId: "00000000-0000-4000-8000-000000000001",
+        engines: ["naver", "brave"],
+      }).engines,
+    ).toEqual(["naver", "brave"]);
+  });
   it("enforces the provider prompt ceiling without silently truncating exact input", () => {
     const maximum = "x".repeat(2000);
     expect(

@@ -16,6 +16,7 @@ import {
 import { AppError } from "@/server/lib/errors";
 import { sendCreditsExhaustedEvent } from "@/server/email/onboarding-drip";
 import {
+  aiEngineIsScrappaOnly,
   aiMoney,
   aiRunIsQueued,
   ownBrandName,
@@ -26,7 +27,10 @@ import { requireConfiguration } from "./aiVisibilityMutation";
 import { aiPromptIsBranded } from "./aiVisibilityMatching";
 import { aiRunView } from "./aiVisibilityResults";
 import { aiCostForAnswers, aiProvider } from "./aiVisibilityCost";
-import { hasDataforseoAccess } from "@/server/lib/provider-access";
+import {
+  hasDataforseoAccess,
+  hasScrappaAccess,
+} from "@/server/lib/provider-access";
 import {
   isWorkflowActive,
   readWorkflowStatus,
@@ -93,11 +97,6 @@ export async function startRun(
     onApproved?: () => Promise<void>;
   } = {},
 ): Promise<AiRun> {
-  if (!(await hasDataforseoAccess()))
-    throw new AiVisibilityError(
-      "PROVIDER_NOT_CONFIGURED",
-      "An operator must configure DATAFORSEO_API_KEY before collection. Your saved tracker remains available.",
-    );
   const project = await repo.getProject(config.tracker.projectId);
   if (
     !project?.domain ||
@@ -113,6 +112,16 @@ export async function startRun(
     throw new AiVisibilityError(
       "NO_ACTIVE_PROMPTS",
       "Add or unpause prompts before starting a check.",
+    );
+  if (scope.engines.some(aiEngineIsScrappaOnly) && !(await hasScrappaAccess()))
+    throw new AiVisibilityError(
+      "PROVIDER_NOT_CONFIGURED",
+      "An operator must configure SCRAPPA_API_KEY before collecting Naver or Brave. Your saved tracker remains available.",
+    );
+  if (!(await hasDataforseoAccess()))
+    throw new AiVisibilityError(
+      "PROVIDER_NOT_CONFIGURED",
+      "An operator must configure DATAFORSEO_API_KEY before collection. Your saved tracker remains available.",
     );
   const mode = aiRunIsQueued(
     trigger,
@@ -209,7 +218,9 @@ export async function startRun(
           // Only the billing fields: the request context is not serializable.
           params: {
             runId: id,
-            ...(provider === "cloro" ? { provider } : {}),
+            ...(provider === "cloro" || provider === "scrappa"
+              ? { provider }
+              : {}),
             balances,
             customer: {
               organizationId: billing.organizationId,

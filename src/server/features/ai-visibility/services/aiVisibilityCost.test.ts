@@ -95,4 +95,25 @@ describe("AI collection estimates", () => {
           .providerCostUsd,
       ).toBe(0.22);
   });
+
+  it("routes Naver and Brave to Scrappa and prices each answer at one credit", async () => {
+    settings.set("SCRAPPA_API_KEY", "scrappa-key");
+    await expect(aiProvider(["naver"], market, "live")).resolves.toBe(
+      "scrappa",
+    );
+    await expect(
+      aiProvider(["chatgpt", "brave"], market, "queued"),
+    ).resolves.toBe("scrappa");
+    expect(
+      aiCostForAnswers(["naver", "brave"], 3, false, "live", "scrappa"),
+    ).toEqual({
+      providerCostUsd: 0.0018,
+      costCredits: 0,
+      costUsd: 0.0018,
+    });
+    settings.delete("SCRAPPA_API_KEY");
+    await expect(aiProvider(["naver"], market, "live")).resolves.toBe(
+      "dataforseo",
+    );
+  });
 });

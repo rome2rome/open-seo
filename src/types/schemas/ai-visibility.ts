@@ -9,6 +9,8 @@ export const aiEngineSchema = z.enum([
   "google_ai_mode",
   "claude",
   "perplexity",
+  "naver",
+  "brave",
 ]);
 export const aiProjectSchema = z.object({ projectId: z.string().uuid() });
 // A project without a website names it when it starts setup.

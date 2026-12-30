@@ -116,6 +116,8 @@ export const aiObservations = pgTable(
         "google_ai_mode",
         "claude",
         "perplexity",
+        "naver",
+        "brave",
       ],
     }).notNull(),
     // Snapshot both settings when the run starts so previous scores stay stable.

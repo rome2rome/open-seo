@@ -7,6 +7,7 @@ import {
   isHostedServerAuthMode,
 } from "@/server/lib/runtime-env";
 import {
+  aiEngineIsScrappaOnly,
   aiEngineUsesModelApi,
   aiRunIsQueued,
   AI_ENGINE_LABELS,
@@ -41,8 +42,12 @@ import {
   hasCloroAccess,
   hasDataforseoAccess,
   hasLitescrapeAccess,
+  hasScrappaAccess,
+  scrappaLlmAnswersEnabled,
 } from "@/server/lib/provider-access";
 import { litescrapeServesEngine } from "../providers/litescrape";
+import { scrappaServesEngine } from "../providers/scrappa";
+import { SCRAPPA_USD_PER_CALL } from "@/server/lib/scrappa/pricing";
 import { LITESCRAPE_USD_PER_REQUEST } from "@/server/lib/litescrape/pricing";
 
 type Mode = "live" | "queued";
@@ -57,6 +62,7 @@ async function cloroPercent(
   // Cloro accepts a language override only for Google Search and AI Mode.
   if (
     engines.every(aiEngineUsesModelApi) ||
+    engines.some(aiEngineIsScrappaOnly) ||
     !isSupportedLocationCode(locationCode) ||
     ((engines.includes("chatgpt") || engines.includes("gemini")) &&
       getLanguageCode(locationCode) !== languageCode) ||
@@ -92,6 +98,20 @@ async function litescrapeEnabled(
   return provider?.trim().toLowerCase() === "litescrape";
 }
 
+/**
+ * Scrappa's llm-answers serves the four LiteScrape engines plus Naver and
+ * Brave. Naver and Brave have no other provider, so a Scrappa key is their
+ * fallback; AI_VISIBILITY_PROVIDER=scrappa opts every served engine in.
+ */
+async function scrappaEnabled(engines: AiEngine[]): Promise<boolean> {
+  const collected = engines.filter((engine) => !aiEngineUsesModelApi(engine));
+  if (!collected.length || !collected.every(scrappaServesEngine)) return false;
+  if (!(await hasScrappaAccess())) return false;
+  return (
+    (await scrappaLlmAnswersEnabled()) || collected.some(aiEngineIsScrappaOnly)
+  );
+}
+
 export async function aiProvider(
   engines: AiEngine[],
   market: Market,
@@ -100,6 +120,7 @@ export async function aiProvider(
 ): Promise<SearchProvider> {
   const percent = await cloroPercent(engines, market, mode);
   if (percent === 0) {
+    if (await scrappaEnabled(engines)) return "scrappa";
     return (await litescrapeEnabled(engines, market, mode))
       ? "litescrape"
       : "dataforseo";
@@ -123,6 +144,8 @@ export function aiAnswerUsd(
   provider: SearchProvider,
 ) {
   if (aiEngineUsesModelApi(engine)) return llmResponseUsd(engine, true);
+  if (aiEngineIsScrappaOnly(engine) || provider === "scrappa")
+    return SCRAPPA_USD_PER_CALL;
   if (provider === "cloro") return cloroAiUsd(engine, mode);
   if (provider === "litescrape") return LITESCRAPE_USD_PER_REQUEST;
   return mode === "live" ? AI_LIVE_RECORD_COST_USD : AI_RECORD_COST_USD;

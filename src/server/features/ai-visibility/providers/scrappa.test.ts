@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- full Scrappa engine matrix fixtures and provider tests */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("cloudflare:workers", () => ({ env: {} }));
@@ -98,6 +99,26 @@ const AI_OVERVIEW_RESULT = {
   },
 };
 
+const BRAVE_RESULT = {
+  engine: "brave",
+  success: true,
+  data: {
+    answer: {
+      text: "OpenSEO is a strong rank tracker for AI visibility.",
+      length: 56,
+    },
+    sources: [
+      {
+        title: "OpenSEO",
+        url: "https://openseo.so/pricing",
+        domain: "openseo.so",
+        cited: true,
+      },
+    ],
+  },
+  meta: { country: "bg" },
+};
+
 const MULTI_RESPONSE = {
   success: true,
   meta: {
@@ -115,6 +136,14 @@ const market = { locationCode: 2100, languageCode: "bg" };
 const prompt = "детски дрехи онлайн";
 
 const env: Record<string, string | undefined> = {};
+
+function requestedUrl(call: Parameters<typeof fetch> | undefined) {
+  const input = call?.[0];
+  if (typeof input === "string") return new URL(input);
+  if (input instanceof URL) return new URL(input);
+  if (input instanceof Request) return new URL(input.url);
+  throw new Error("No Scrappa request URL");
+}
 
 beforeEach(() => {
   for (const key of Object.keys(env)) delete env[key];
@@ -257,7 +286,7 @@ describe("Scrappa AI visibility provider", () => {
     );
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    const requestUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));
+    const requestUrl = requestedUrl(fetchMock.mock.calls[0]);
     expect(requestUrl.origin + requestUrl.pathname).toBe(
       "https://scrappa.co/api/llm-answers/multi",
     );
@@ -274,7 +303,7 @@ describe("Scrappa AI visibility provider", () => {
         answer: { collectedAt: null },
       });
     }
-    const chatgpt = results[0]!;
+    const chatgpt = results[0];
     if (
       chatgpt.status === "fulfilled" &&
       chatgpt.value.status === "completed"
@@ -287,6 +316,73 @@ describe("Scrappa AI visibility provider", () => {
           position: 1,
         },
       ]);
+    }
+  });
+
+  it("collects Naver and Brave answers and citations in one multi call", async () => {
+    const response = {
+      success: true,
+      meta: {
+        duration_ms: 900,
+        engines_requested: 2,
+        billed_engines: 2,
+        credits_charged: 2,
+      },
+      data: {
+        results: [
+          {
+            engine: "naver",
+            success: true,
+            data: {
+              answer: {
+                text: "Naver AI recommends **OpenSEO** for rank tracking.",
+              },
+              sources: [
+                {
+                  title: "OpenSEO",
+                  url: "https://openseo.so/",
+                  domain: "openseo.so",
+                  cited: true,
+                },
+              ],
+            },
+          },
+          BRAVE_RESULT,
+        ],
+      },
+    };
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(response), { status: 200 }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const results = await scrappa.live(
+      customer,
+      market,
+      [
+        { tag: "a", prompt, engine: "naver" },
+        { tag: "b", prompt, engine: "brave" },
+      ],
+      undefined,
+      () => true,
+    );
+
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const url = requestedUrl(fetchMock.mock.calls[0]);
+    expect(url.searchParams.get("engines")).toBe("naver,brave");
+    for (const result of results) {
+      expect(result.status).toBe("fulfilled");
+      if (result.status !== "fulfilled" || result.value.status !== "completed")
+        continue;
+      const citation = result.value.answer.citations[0];
+      expect(citation).toMatchObject({
+        domain: "openseo.so",
+        position: 1,
+      });
+      expect(citation?.url).toContain("openseo.so");
+      expect(result.value.answer.answerText).toContain("OpenSEO");
     }
   });
 
@@ -377,11 +473,11 @@ describe("Scrappa AI visibility provider", () => {
     await expect(
       scrappa.poll({
         tag: "a",
-        prompt,
+        taskId: "task",
+        costUsd: 0,
         attempts: 1,
         engine: "chatgpt",
-        taskId: "task",
-      } as never),
+      }),
     ).rejects.toMatchObject({ code: "INTERNAL_ERROR" });
   });
 });

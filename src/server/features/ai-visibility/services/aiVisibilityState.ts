@@ -32,6 +32,10 @@ const AI_ENGINE_NOTES: Record<AiEngine, string> = {
     "One answer from Google AI Mode, the AI tab of Google Search. Collects in every project market country.",
   claude: LIVE_NOTE,
   perplexity: LIVE_NOTE,
+  naver:
+    "One answer from Naver's AI search, served by Scrappa. Collects in any project market country.",
+  brave:
+    "One answer from Brave Search's AI summary, served by Scrappa. Collects in any project market country.",
 };
 
 export async function getTracker(

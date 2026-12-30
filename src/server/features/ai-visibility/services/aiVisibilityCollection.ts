@@ -59,7 +59,10 @@ export async function prepareAiRun(
   const observations = await repo.getObservations([runId]);
   const pending = observations.filter((row) => row.status === "pending");
   // Count every answer, like the quote did, so a retried step decides the same.
-  const live = !aiRunIsQueued(run.trigger, observations.length);
+  const queued = aiRunIsQueued(run.trigger, observations.length);
+  // Scrappa's llm-answers endpoint answers live only; an opted-in scrappa run
+  // still batches answers through live steps.
+  const live = provider === "scrappa" || !queued;
   const market = {
     provider,
     locationCode: run.locationCode,

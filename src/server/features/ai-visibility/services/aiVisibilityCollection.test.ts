@@ -1,4 +1,4 @@
-/* eslint-disable max-lines -- every way a run collects answers, on one set of provider fakes */
+/* eslint-disable max-lines, max-lines-per-function -- every way a run collects answers, on one set of provider fakes */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aiObservations, aiRuns, projectCompetitors } from "@/db/schema";
 import { DataforseoChargedTaskError } from "@/server/lib/dataforseo/envelope";
@@ -34,6 +34,8 @@ vi.mock("@/db", () => ({ db: testDb.db }));
 vi.mock("@/db/runBatch", () => ({ runBatch: testDb.runBatch }));
 vi.mock("@/server/lib/runtime-env", () => ({
   isHostedServerAuthMode: async () => false,
+  getOptionalEnvValue: async (name: string) =>
+    name === "SCRAPPA_API_KEY" ? "scrappa-test-key" : undefined,
 }));
 vi.mock("@/server/lib/dataforseo", () => ({
   MAX_TASKS_PER_POST: 100,
@@ -378,6 +380,139 @@ describe("AI answer collection", () => {
       status: "failed",
       error: "UPSTREAM_UNAVAILABLE",
     });
+  });
+
+  it("collects Naver and Brave through Scrappa, saving answers, citations and brand scores", async () => {
+    await testDb.client.executeMultiple(
+      "UPDATE ai_observations SET status = 'completed' WHERE run_id = 'run'",
+    );
+    const [{ promptId }] = await repo.getObservations([runId]);
+    await testDb.db.insert(aiObservations).values([
+      {
+        id: "answer-naver",
+        runId,
+        promptId,
+        engine: "naver",
+        branded: false,
+      },
+      {
+        id: "answer-brave",
+        runId,
+        promptId,
+        engine: "brave",
+        branded: false,
+      },
+    ]);
+    const scrappaFetch = vi.fn(async (input: string) => {
+      const url = new URL(input);
+      const engines = (url.searchParams.get("engines") ?? "").split(",");
+      const results = engines.map((engine) =>
+        engine === "naver"
+          ? {
+              engine: "naver",
+              success: true,
+              data: {
+                answer: {
+                  text: "Naver AI recommends **OpenSEO** for rank tracking [1](https://openseo.so/pricing).",
+                },
+                sources: [
+                  {
+                    title: "Pricing",
+                    url: "https://openseo.so/pricing",
+                    domain: "openseo.so",
+                    cited: true,
+                  },
+                ],
+              },
+            }
+          : {
+              engine: "brave",
+              success: true,
+              data: {
+                answer: {
+                  text: "OpenSEO tracks AI answers and citations.",
+                },
+                sources: [
+                  {
+                    title: "Pricing",
+                    url: "https://openseo.so/pricing",
+                    domain: "openseo.so",
+                    cited: true,
+                  },
+                ],
+              },
+            },
+      );
+      return new Response(
+        JSON.stringify({
+          success: true,
+          meta: { credits_charged: engines.length },
+          data: { results },
+        }),
+        { status: 200 },
+      );
+    });
+    vi.stubGlobal("fetch", scrappaFetch);
+
+    const plan = await prepareAiRun(runId, "scrappa");
+    if (!plan.live) throw new Error("Expected a live run");
+    expect(plan.batches.flat().map((task) => task.engine)).toEqual(
+      expect.arrayContaining(["naver", "brave"]),
+    );
+    for (const batch of plan.batches)
+      await collectAiLiveBatch(
+        runId,
+        customer,
+        { ...market, provider: "scrappa" },
+        batch,
+      );
+
+    expect(scrappaFetch).toHaveBeenCalledOnce();
+    const requested = (
+      new URL(scrappaFetch.mock.calls[0]?.[0] ?? "").searchParams.get(
+        "engines",
+      ) ?? ""
+    ).split(",");
+    expect(requested).toHaveLength(2);
+    expect(new Set(requested)).toEqual(new Set(["naver", "brave"]));
+
+    for (const id of ["answer-naver", "answer-brave"])
+      expect(await repo.getObservation(id)).toMatchObject({
+        status: "completed",
+      });
+    const evidence = await repo.getEvidence(["answer-naver", "answer-brave"]);
+    expect(evidence.sources).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          observationId: "answer-naver",
+          domain: "openseo.so",
+          position: 1,
+        }),
+        expect.objectContaining({
+          observationId: "answer-brave",
+          domain: "openseo.so",
+          position: 1,
+        }),
+      ]),
+    );
+    expect(evidence.matches).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          observationId: "answer-naver",
+          domain: "openseo.so",
+          own: true,
+          mentioned: true,
+          cited: true,
+        }),
+        expect.objectContaining({
+          observationId: "answer-brave",
+          domain: "openseo.so",
+          own: true,
+          mentioned: true,
+          cited: true,
+        }),
+      ]),
+    );
   });
 
   it("sends Claude to the model API, not the live scraper, on a manual run", async () => {

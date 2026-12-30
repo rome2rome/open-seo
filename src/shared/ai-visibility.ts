@@ -12,7 +12,9 @@ export type AiEngine =
   | "google_ai_overview"
   | "google_ai_mode"
   | "claude"
-  | "perplexity";
+  | "perplexity"
+  | "naver"
+  | "brave";
 export const AI_ENGINE_LABELS: Record<AiEngine, string> = {
   chatgpt: "ChatGPT",
   gemini: "Gemini",
@@ -20,6 +22,8 @@ export const AI_ENGINE_LABELS: Record<AiEngine, string> = {
   google_ai_mode: "Google AI Mode",
   claude: "Claude",
   perplexity: "Perplexity",
+  naver: "Naver",
+  brave: "Brave",
 };
 /**
  * Engines DataForSEO has no LLM Scraper for. Their answers come from the live
@@ -30,6 +34,13 @@ export function aiEngineUsesModelApi(
   engine: AiEngine,
 ): engine is AiModelApiEngine {
   return engine === "claude" || engine === "perplexity";
+}
+/** Engines only Scrappa's llm-answers endpoint serves. */
+export type AiScrappaOnlyEngine = Extract<AiEngine, "naver" | "brave">;
+export function aiEngineIsScrappaOnly(
+  engine: AiEngine,
+): engine is AiScrappaOnlyEngine {
+  return engine === "naver" || engine === "brave";
 }
 /**
  * Raw DataForSEO USD for one answer, standard queue. AI Overviews is one
@@ -429,6 +440,8 @@ export const AI_UNSUPPORTED_LOCATIONS: Record<AiEngine, readonly number[]> = {
   google_ai_mode: [],
   claude: liveUnsupportedLocations("claude"),
   perplexity: liveUnsupportedLocations("perplexity"),
+  naver: [],
+  brave: [],
 };
 
 /** Countries a live engine's web search does not accept. */

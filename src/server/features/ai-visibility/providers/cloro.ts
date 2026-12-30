@@ -12,7 +12,11 @@ import {
   postCloroTasks,
 } from "@/server/lib/cloro/tasks";
 import { AppError } from "@/server/lib/errors";
-import { aiEngineUsesModelApi, type AiEngine } from "@/shared/ai-visibility";
+import {
+  aiEngineIsScrappaOnly,
+  aiEngineUsesModelApi,
+  type AiEngine,
+} from "@/shared/ai-visibility";
 import { getIsoCountryCode } from "@/shared/keyword-locations";
 import { parseCloroAnswer } from "./aiEvidence";
 
@@ -22,7 +26,7 @@ interface Market {
 }
 
 function cloroRequest(engine: AiEngine, mode: "live" | "queued") {
-  if (aiEngineUsesModelApi(engine))
+  if (aiEngineUsesModelApi(engine) || aiEngineIsScrappaOnly(engine))
     throw new AppError("INTERNAL_ERROR", `Cloro cannot collect ${engine}`);
   const monitor: CloroMonitor =
     engine === "google_ai_overview"

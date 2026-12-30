@@ -12,6 +12,7 @@ import {
 import { AppError } from "@/server/lib/errors";
 import type { ErrorCode } from "@/shared/error-codes";
 import {
+  aiEngineIsScrappaOnly,
   aiEngineUsesModelApi,
   type AiEngine,
   type AiModelApiEngine,
@@ -23,20 +24,29 @@ import {
 // https://docs.dataforseo.com/v3/ai_optimization/chat_gpt/llm_scraper/overview/
 // https://docs.dataforseo.com/v3/serp/google/organic/overview/
 // https://docs.dataforseo.com/v3/serp/google/ai_mode/overview/
-const AI_TRACKING_ENDPOINTS: Record<
-  Exclude<AiEngine, AiModelApiEngine>,
-  string
-> = {
+type DataforseoAiEngine = Exclude<
+  AiEngine,
+  AiModelApiEngine | "naver" | "brave"
+>;
+const AI_TRACKING_ENDPOINTS: Record<DataforseoAiEngine, string> = {
   chatgpt: "/v3/ai_optimization/chat_gpt/llm_scraper",
   gemini: "/v3/ai_optimization/gemini/llm_scraper",
   google_ai_overview: "/v3/serp/google/organic",
   google_ai_mode: "/v3/serp/google/ai_mode",
 };
 
-/** Live engines have no LLM Scraper: their answers come from the live API. */
+/**
+ * Live engines have no LLM Scraper: their answers come from the live API.
+ * Naver and Brave only have Scrappa's llm-answers endpoint.
+ */
 function trackingEndpoint(engine: AiEngine): string {
   if (aiEngineUsesModelApi(engine))
     throw new AppError("INTERNAL_ERROR", `${engine} answers cannot be queued`);
+  if (aiEngineIsScrappaOnly(engine))
+    throw new AppError(
+      "INTERNAL_ERROR",
+      `${engine} answers are collected through Scrappa`,
+    );
   return AI_TRACKING_ENDPOINTS[engine];
 }
 
