@@ -5,6 +5,11 @@ import { AuditRepository } from "@/server/features/audit/repositories/AuditRepos
 import { AUDIT_LIMITS } from "@/server/features/audit/services/audit-capacity";
 import { AuditService } from "@/server/features/audit/services/AuditService";
 import {
+  buildFixPack,
+  type FixPackIssue,
+  type FixPackPage,
+} from "@/server/features/audit/services/fixPacks";
+import {
   getAuditIssueGroups,
   listAuditIssues,
   listAuditLighthouseResults,
@@ -64,7 +69,10 @@ import {
   PAID_MAX_AUDIT_PAGES,
   RENDERED_CRAWL_TIME_LIMIT_HOURS,
 } from "@/shared/audit-limits";
-import { auditPagesSortFields } from "@/types/schemas/audit";
+import {
+  AUDIT_ROWS_MAX_PAGE_SIZE,
+  auditPagesSortFields,
+} from "@/types/schemas/audit";
 
 const auditIdSchema = z
   .string()
@@ -983,6 +991,181 @@ export const getAuditLighthouseTool = {
       ].join("\n"),
       meta,
       structuredContent: { auditId: audit.id, results },
+    });
+  }),
+};
+
+// ─── audit_top_fixes ────────────────────────────────────────────────────────
+
+// Ranking covers the whole run (severity × affected pages), so pages and
+// issues load in bounded batches like the fix-pack export does.
+async function loadAllAuditIssues(auditId: string): Promise<FixPackIssue[]> {
+  const issues: FixPackIssue[] = [];
+  for (let page = 1; ; page += 1) {
+    const batch = await listAuditIssues(auditId, {
+      page,
+      pageSize: AUDIT_ROWS_MAX_PAGE_SIZE,
+    });
+    for (const row of batch) {
+      issues.push({
+        pageUrl: row.pageUrl,
+        issueType: row.issueType,
+        detailsJson: row.detailsJson,
+      });
+    }
+    if (batch.length < AUDIT_ROWS_MAX_PAGE_SIZE) return issues;
+  }
+}
+
+async function loadAllAuditPages(auditId: string): Promise<FixPackPage[]> {
+  const pages: FixPackPage[] = [];
+  for (let page = 1; ; page += 1) {
+    const { rows } = await listAuditPages(auditId, {
+      page,
+      pageSize: AUDIT_ROWS_MAX_PAGE_SIZE,
+      sort: "url",
+      order: "asc",
+      status: "all",
+      fetchClass: "all",
+      missingAlt: "all",
+    });
+    for (const row of rows) {
+      pages.push({
+        url: row.url,
+        title: row.title,
+        metaDescription: row.metaDescription,
+        h1Count: row.h1Count,
+        wordCount: row.wordCount,
+        imagesTotal: row.imagesTotal,
+        imagesMissingAlt: row.imagesMissingAlt,
+        statusCode: row.statusCode,
+        responseTimeMs: row.responseTimeMs,
+        crawlDepth: row.crawlDepth,
+        isIndexable: row.isIndexable,
+      });
+    }
+    if (rows.length < AUDIT_ROWS_MAX_PAGE_SIZE) return pages;
+  }
+}
+
+const topFixesInputSchema = {
+  projectId: projectIdSchema,
+  auditId: auditIdSchema,
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(100)
+    .optional()
+    .describe("How many fixes to return (default 10)."),
+} as const;
+
+type TopFixesArgs = z.infer<z.ZodObject<typeof topFixesInputSchema>>;
+
+export const auditTopFixesTool = {
+  name: "audit_top_fixes",
+  config: {
+    title: "Get top audit fixes",
+    description:
+      "Return the most important fixes for a site audit run, most important fix first: each fix gives the page URL, what to change, the issue type and the exact suggested value to apply, ranked by severity and the number of affected pages. Defaults to the top 10; pass limit for more. Omit auditId for the most recent audit. Uses no credits. get_audit_issues lists every issue, and get_audit_pages has the per-page data behind the fixes.",
+    inputSchema: topFixesInputSchema,
+    outputSchema: z
+      .object({
+        auditId: z.string(),
+        total: z.number(),
+        fixes: z.array(looseObjectOutputSchema),
+        ...optionalMetaOutputSchema,
+      })
+      .passthrough(),
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false,
+      destructiveHint: false,
+    },
+  },
+  handler: withMcpProjectAuth(async (args: TopFixesArgs, context) => {
+    const audit = args.auditId
+      ? await AuditRepository.getAuditForProject(args.auditId, args.projectId)
+      : await AuditRepository.getLatestAuditForProject(args.projectId);
+    if (!audit) {
+      return mcpResponse({
+        text: args.auditId
+          ? `Audit ${args.auditId} was not found in this project, so there are no fixes to report.`
+          : "No audits exist for this project yet, so there are no fixes to report. Start one with run_site_audit.",
+        meta: buildProjectMeta(
+          context,
+          args.projectId,
+          `/p/${args.projectId}/audit`,
+        ),
+        structuredContent: {
+          auditId: args.auditId ?? "",
+          total: 0,
+          fixes: [] satisfies Record<string, unknown>[],
+        },
+      });
+    }
+
+    const limit = args.limit ?? 10;
+    const [issues, pages] = await Promise.all([
+      loadAllAuditIssues(audit.id),
+      loadAllAuditPages(audit.id),
+    ]);
+    const pack = buildFixPack({ runId: audit.id, issues, pages });
+    const total = pack.fixes.length;
+    const fixes = pack.fixes.slice(0, limit);
+    const meta = buildProjectMeta(
+      context,
+      args.projectId,
+      auditPath(args.projectId, audit.id),
+    );
+    const structuredFixes = fixes.map((fix) => ({ ...fix }));
+
+    if (total === 0) {
+      const text =
+        audit.status === AuditStatus.Running
+          ? `Audit ${audit.id} is still running; fixes are available when it finishes. Poll get_audit_status.`
+          : audit.status === AuditStatus.Failed && audit.pagesCrawled === 0
+            ? `Audit ${audit.id} failed before crawling any pages, so it has no fixes. get_audit_status shows the error; call run_site_audit to try again.`
+            : audit.status === AuditStatus.Refused
+              ? await describeRefusedAudit(audit)
+              : `Audit ${audit.id} found no fixable issues across ${audit.pagesCrawled} crawled page${audit.pagesCrawled === 1 ? "" : "s"}.`;
+      return mcpResponse({
+        text,
+        meta,
+        structuredContent: {
+          auditId: audit.id,
+          total: 0,
+          fixes: [] satisfies Record<string, unknown>[],
+        },
+      });
+    }
+
+    const fixLines = fixes.flatMap((fix, index) => {
+      const title = getIssueDescriptor(fix.issueType)?.title ?? fix.issueType;
+      return [
+        `${index + 1}. [${fix.severity}] ${title} (${fix.issueType}) — priority ${fix.priority} — ${fix.pageUrl}`,
+        `   What to change: ${fix.instruction}`,
+        `   Suggested value: ${fix.suggestedValue}`,
+      ];
+    });
+    const footer =
+      fixes.length < total
+        ? `Showing the top ${fixes.length} of ${total} fixes. Pass a higher limit to see more, or call get_audit_issues for every issue.`
+        : "Apply them in this order.";
+    const text = [
+      `Audit ${audit.id} (${audit.startUrl}): ${total} fix${total === 1 ? "" : "es"}, most important fix first.`,
+      ...fixLines,
+      footer,
+    ].join("\n");
+
+    return mcpResponse({
+      text: withSavedResultLink(
+        text,
+        context,
+        auditPath(args.projectId, audit.id),
+      ),
+      meta,
+      structuredContent: { auditId: audit.id, total, fixes: structuredFixes },
     });
   }),
 };

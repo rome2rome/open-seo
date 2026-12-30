@@ -128,6 +128,7 @@ import {
   inspectUrlsTool,
 } from "@/server/mcp/tools/search-console-tools";
 import {
+  auditTopFixesTool,
   getAuditIssuesTool,
   getAuditLighthouseTool,
   getAuditPagesTool,
@@ -307,6 +308,7 @@ export function registerOpenSeoTools(
   register(getAuditIssuesTool);
   register(getAuditPagesTool);
   register(getAuditLighthouseTool);
+  register(auditTopFixesTool);
   register(getReportFormatTool);
   register(saveReportTool);
   register(listReportsTool);

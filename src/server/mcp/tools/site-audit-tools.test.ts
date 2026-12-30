@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- one spec covers every site-audit MCP tool */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
@@ -11,6 +12,7 @@ const {
   canRenderMock,
   issueGroupsMock,
   listIssuesMock,
+  listPagesMock,
   lighthouseResultsMock,
 } = vi.hoisted(() => ({
   hasPaidPlanMock: vi.fn(),
@@ -29,6 +31,7 @@ const {
   canRenderMock: vi.fn(),
   issueGroupsMock: vi.fn(),
   listIssuesMock: vi.fn(),
+  listPagesMock: vi.fn(),
   lighthouseResultsMock: vi.fn(),
 }));
 
@@ -71,7 +74,7 @@ vi.mock("@/server/features/audit/repositories/auditResultsQueries", () => ({
   getAuditIssueGroups: issueGroupsMock,
   listAuditIssues: listIssuesMock,
   listAuditLighthouseResults: lighthouseResultsMock,
-  listAuditPages: vi.fn(),
+  listAuditPages: listPagesMock,
 }));
 // A stored report is named by its key, so a test can tell which one was read.
 vi.mock("@/server/lib/r2", () => ({
@@ -106,6 +109,7 @@ vi.mock("@/server/features/audit/AuditScratchpad", () => ({
 vi.mock("@/server/lib/audit/progress-kv", () => ({ AuditProgressKV: {} }));
 
 import {
+  auditTopFixesTool,
   getAuditIssuesTool,
   getAuditLighthouseTool,
   getAuditStatusTool,
@@ -423,5 +427,221 @@ describe("get_audit_lighthouse", () => {
 
     expect(textContent(result)).toContain("Issue in mobile-report");
     expect(textContent(result)).not.toContain("desktop-report");
+  });
+});
+
+describe("audit_top_fixes", () => {
+  const HOME = "https://site.test/";
+  const PRICING = "https://site.test/pricing";
+  const OLD_POST = "https://site.test/blog/old";
+
+  beforeEach(() => {
+    latestAuditMock.mockResolvedValue({
+      id: "audit-1",
+      startUrl: HOME,
+      status: "completed",
+      pagesCrawled: 3,
+    });
+    listIssuesMock.mockResolvedValue([
+      {
+        id: "issue-1",
+        pageUrl: PRICING,
+        issueType: "missing-title",
+        severity: "critical",
+        detailsJson: JSON.stringify({ length: 0, max: 60 }),
+      },
+      {
+        id: "issue-2",
+        pageUrl: OLD_POST,
+        issueType: "missing-title",
+        severity: "critical",
+        detailsJson: JSON.stringify({ length: 0, max: 60 }),
+      },
+      {
+        id: "issue-3",
+        pageUrl: OLD_POST,
+        issueType: "server-error",
+        severity: "critical",
+        detailsJson: JSON.stringify({ statusCode: 500 }),
+      },
+      {
+        id: "issue-4",
+        pageUrl: PRICING,
+        issueType: "missing-meta-description",
+        severity: "warning",
+        detailsJson: null,
+      },
+      {
+        id: "issue-5",
+        pageUrl: HOME,
+        issueType: "title-too-long",
+        severity: "info",
+        detailsJson: JSON.stringify({ length: 70, max: 60 }),
+      },
+      {
+        id: "issue-6",
+        pageUrl: HOME,
+        issueType: "totally-made-up-issue",
+        severity: "info",
+        detailsJson: null,
+      },
+    ]);
+    listPagesMock.mockResolvedValue({
+      rows: [
+        {
+          url: HOME,
+          title:
+            "The complete guide to pricing plans for every small business owner out there",
+          metaDescription: "Short",
+          h1Count: 1,
+          wordCount: 600,
+          imagesTotal: 2,
+          imagesMissingAlt: 0,
+          statusCode: 200,
+          responseTimeMs: 400,
+          crawlDepth: 0,
+          isIndexable: true,
+        },
+        {
+          url: PRICING,
+          title: "Pricing",
+          metaDescription: "",
+          h1Count: 1,
+          wordCount: 200,
+          imagesTotal: 0,
+          imagesMissingAlt: 0,
+          statusCode: 200,
+          responseTimeMs: 3800,
+          crawlDepth: 1,
+          isIndexable: true,
+        },
+        {
+          url: OLD_POST,
+          title: "",
+          metaDescription: "",
+          h1Count: 0,
+          wordCount: 120,
+          imagesTotal: 0,
+          imagesMissingAlt: 0,
+          statusCode: 500,
+          responseTimeMs: 500,
+          crawlDepth: 2,
+          isIndexable: false,
+        },
+      ],
+      totalCount: 3,
+    });
+  });
+
+  it("returns the top fixes most important first with instructions and suggested values", async () => {
+    const result = await auditTopFixesTool.handler(
+      { projectId: "project-1" },
+      makeToolContext(),
+    );
+    const text = textContent(result);
+
+    expect(text).toContain("most important fix first");
+    const missingTitle = text.indexOf("Missing title tag");
+    const serverError = text.indexOf("Server error (5xx)");
+    const missingMeta = text.indexOf("Missing meta description");
+    expect(missingTitle).toBeGreaterThan(-1);
+    expect(missingTitle).toBeLessThan(serverError);
+    expect(serverError).toBeLessThan(missingMeta);
+    expect(text).toContain("Old | site.test");
+    expect(text).toContain("Pricing | site.test");
+    expect(text).toContain("https://site.test/blog");
+    expect(text).toContain("Add a unique <title>");
+    expect(text).not.toContain("totally-made-up-issue");
+
+    const structured = await auditTopFixesTool.config.outputSchema.parseAsync(
+      result.structuredContent,
+    );
+    expect(structured).toMatchObject({ auditId: "audit-1", total: 5 });
+    expect(structured.fixes).toHaveLength(5);
+    expect(structured.fixes[0]).toMatchObject({
+      pageUrl: OLD_POST,
+      issueType: "missing-title",
+      priority: 1,
+      severity: "critical",
+      suggestedValue: "Old | site.test",
+    });
+  });
+
+  it("returns only the requested number of fixes and reports the full total", async () => {
+    const result = await auditTopFixesTool.handler(
+      { projectId: "project-1", limit: 2 },
+      makeToolContext(),
+    );
+    const text = textContent(result);
+
+    expect(text).toContain("Old | site.test");
+    expect(text).toContain("Pricing | site.test");
+    expect(text).not.toContain("Server error (5xx)");
+    expect(text).toContain("top 2 of 5");
+
+    const structured = await auditTopFixesTool.config.outputSchema.parseAsync(
+      result.structuredContent,
+    );
+    expect(structured).toMatchObject({ total: 5 });
+    expect(structured.fixes).toHaveLength(2);
+  });
+
+  it("reports a clean no-fixes result for an audit with no issues", async () => {
+    listIssuesMock.mockResolvedValue([]);
+    listPagesMock.mockResolvedValue({ rows: [], totalCount: 0 });
+
+    const result = await auditTopFixesTool.handler(
+      { projectId: "project-1" },
+      makeToolContext(),
+    );
+
+    expect(textContent(result)).toContain("no fixable issues");
+    const structured = await auditTopFixesTool.config.outputSchema.parseAsync(
+      result.structuredContent,
+    );
+    expect(structured).toMatchObject({ auditId: "audit-1", total: 0 });
+    expect(structured.fixes).toEqual([]);
+  });
+
+  it("skips issue types with no recommendation instead of crashing", async () => {
+    listIssuesMock.mockResolvedValue([
+      {
+        id: "issue-1",
+        pageUrl: HOME,
+        issueType: "totally-made-up-issue",
+        severity: "info",
+        detailsJson: null,
+      },
+    ]);
+    listPagesMock.mockResolvedValue({ rows: [], totalCount: 0 });
+
+    const result = await auditTopFixesTool.handler(
+      { projectId: "project-1" },
+      makeToolContext(),
+    );
+
+    expect(textContent(result)).toContain("no fixable issues");
+    const structured = await auditTopFixesTool.config.outputSchema.parseAsync(
+      result.structuredContent,
+    );
+    expect(structured.fixes).toEqual([]);
+  });
+
+  it("reports a clean no-fixes result for an audit that is not in the project", async () => {
+    auditMock.mockResolvedValue(null);
+
+    const result = await auditTopFixesTool.handler(
+      { projectId: "project-1", auditId: "missing-audit" },
+      makeToolContext(),
+    );
+
+    expect(textContent(result)).toContain(
+      "Audit missing-audit was not found in this project",
+    );
+    const structured = await auditTopFixesTool.config.outputSchema.parseAsync(
+      result.structuredContent,
+    );
+    expect(structured).toMatchObject({ auditId: "missing-audit", total: 0 });
+    expect(structured.fixes).toEqual([]);
   });
 });
