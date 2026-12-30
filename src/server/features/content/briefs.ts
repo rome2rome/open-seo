@@ -403,7 +403,9 @@ export async function enrichWithLlm(
       output: Output.object({ schema: contentBriefSchema }),
       maxOutputTokens: 1800,
       abortSignal: AbortSignal.timeout(ENRICH_TIMEOUT_MS),
-      maxRetries: 0,
+      // LiteScrape-style completions endpoints occasionally answer 503
+      // service_unavailable (billed:false, retryable); let the SDK back off.
+      maxRetries: 2,
       system: SYSTEM_PROMPT,
       prompt: JSON.stringify({
         keyword: skeleton.keyword,

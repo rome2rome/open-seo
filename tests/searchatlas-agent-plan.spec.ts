@@ -231,7 +231,7 @@ function seedCompletedAudit(projectId: string): string {
 }
 
 test.describe("Agent action plan", () => {
-  test("a question without an LLM key ends in the readable unavailable notice", async ({
+  test("a question while the LLM endpoint is unreachable ends in a readable notice", async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -264,12 +264,15 @@ test.describe("Agent action plan", () => {
     await expect(send).toBeEnabled({ timeout: 30_000 });
     await send.click();
 
-    // The question lands in the transcript and the reply reports the missing
-    // connection in plain words instead of a raw error.
+    // The question lands in the transcript and the reply reports the failure
+    // in plain words instead of a raw error. The e2e server points
+    // OPENROUTER_BASE_URL at a dead local port (see playwright.config.ts), so
+    // every LLM call fails fast and deterministically with this notice —
+    // no live provider is ever reached from e2e.
     const turn = page.locator("article").filter({ hasText: question });
     await expect(turn).toBeVisible({ timeout: 30_000 });
     await expect(turn.getByRole("status")).toHaveText(
-      "Chat needs an OpenRouter connection. Ask your workspace owner to set it up.",
+      "I couldn’t finish this reply. Try again in a moment.",
       { timeout: 30_000 },
     );
 

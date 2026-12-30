@@ -101,7 +101,9 @@ export async function generateArticle(
       model,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       abortSignal: AbortSignal.timeout(ARTICLE_GENERATION_TIMEOUT_MS),
-      maxRetries: 0,
+      // LiteScrape-style completions endpoints occasionally answer 503
+      // service_unavailable (billed:false, retryable); let the SDK back off.
+      maxRetries: 2,
       system: SYSTEM_PROMPT,
       prompt: JSON.stringify({
         keyword: brief.keyword,

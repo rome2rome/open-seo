@@ -24,6 +24,44 @@ const DEEPSEEK_FLASH = "deepseek/deepseek-v4.1-flash-1214";
 const GATEWAY_BASE_URL =
   "https://every-app-gateway.invalid/api/ai/openrouter/api/v1";
 
+/**
+ * Compatibility fetch for strict OpenAI-compatible endpoints behind
+ * OPENROUTER_BASE_URL (e.g. LiteScrape's chatgpt completions, which rejects
+ * unknown body fields with 400 invalid_request — observed live for
+ * `max_tokens` and non-string `messages[].content`). Flattens content parts
+ * to plain strings and strips fields that endpoint does not accept.
+ */
+function strictOpenAiCompatFetch(): typeof fetch {
+  return async (input, init) => {
+    if (typeof init?.body === "string") {
+      try {
+        const body = JSON.parse(init.body) as {
+          messages?: { content?: unknown }[];
+          [key: string]: unknown;
+        };
+        if (Array.isArray(body.messages)) {
+          for (const message of body.messages) {
+            if (Array.isArray(message.content)) {
+              message.content = message.content
+                .map((part) =>
+                  part && typeof part === "object" && "text" in part
+                    ? String((part as { text?: unknown }).text ?? "")
+                    : "",
+                )
+                .join("\n");
+            }
+          }
+        }
+        delete body.max_tokens;
+        init = { ...init, body: JSON.stringify(body) };
+      } catch {
+        // Not JSON or unexpected shape: send as-is.
+      }
+    }
+    return fetch(input, init);
+  };
+}
+
 export async function getOpenRouterProvider() {
   if (await isEveryAppServerAuthMode()) {
     try {
@@ -43,9 +81,11 @@ export async function getOpenRouterProvider() {
   }
   const apiKey = await getOptionalEnvValue("OPENROUTER_API_KEY");
   if (!apiKey) return null;
+  const customBase = await getOptionalEnvValue("OPENROUTER_BASE_URL");
   return createOpenRouter({
     apiKey,
-    baseURL: await getOptionalEnvValue("OPENROUTER_BASE_URL"),
+    baseURL: customBase,
+    ...(customBase ? { fetch: strictOpenAiCompatFetch() } : {}),
   });
 }
 
@@ -55,7 +95,12 @@ export async function getAgentModel() {
   const configured =
     (await getOptionalEnvValue("AGENT_MODEL")) ??
     (await getOptionalEnvValue("OPENROUTER_MODEL"));
-  const settings = { usage: { include: true } };
+  // A custom base URL may point at a strict OpenAI-compatible endpoint (e.g.
+  // LiteScrape's chatgpt completions) that rejects OpenRouter-only fields
+  // like `usage`; send bare settings there.
+  const settings = (await getOptionalEnvValue("OPENROUTER_BASE_URL"))
+    ? {}
+    : { usage: { include: true } };
   if (configured) return provider.chat(configured, settings);
   return defaultModel(provider, settings);
 }
@@ -70,11 +115,16 @@ export async function getResearchModel(
     );
   }
   const configured = await getOptionalEnvValue("OPENROUTER_MODEL");
-  // Include usage so hosted billing can settle the actual cost of each response.
-  const settings = {
-    usage: { include: true },
-    extraBody: { reasoning: { effort: reasoningEffort } },
-  };
+  // A custom base URL may point at a strict OpenAI-compatible endpoint (e.g.
+  // LiteScrape's chatgpt completions, which rejects unknown body fields with
+  // 400 invalid_request), so the OpenRouter extras are OpenRouter-only.
+  const settings = (await getOptionalEnvValue("OPENROUTER_BASE_URL"))
+    ? {}
+    : {
+        // Include usage so hosted billing can settle the actual cost of each response.
+        usage: { include: true },
+        extraBody: { reasoning: { effort: reasoningEffort } },
+      };
   if (configured) return openrouter(configured, settings);
   return defaultModel(openrouter, settings);
 }
