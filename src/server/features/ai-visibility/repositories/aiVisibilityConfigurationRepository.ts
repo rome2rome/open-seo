@@ -61,6 +61,8 @@ export function writeConfiguration(tx: Tx, rows: ConfigurationRows) {
           googleAiMode: tracker.googleAiMode,
           claude: tracker.claude,
           perplexity: tracker.perplexity,
+          naver: tracker.naver,
+          brave: tracker.brave,
           locationCode: tracker.locationCode,
           languageCode: tracker.languageCode,
         },

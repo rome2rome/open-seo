@@ -30,6 +30,8 @@ export const aiTrackers = sqliteTable(
     googleAiMode: integer("google_ai_mode", { mode: "boolean" })
       .notNull()
       .default(false),
+    naver: integer("naver", { mode: "boolean" }).notNull().default(false),
+    brave: integer("brave", { mode: "boolean" }).notNull().default(false),
     locationCode: integer("location_code").notNull().default(2840),
     languageCode: text("language_code").notNull().default("en"),
     scheduleInterval: text("schedule_interval", {

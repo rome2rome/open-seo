@@ -11,6 +11,7 @@ import {
   postAiBatch,
   prepareAiRun,
 } from "./aiVisibilityCollection";
+import { projectAiConfiguration, trackerEngines } from "./aiVisibilityConfiguration";
 import { finalizeAiRun } from "./aiVisibilityRunOutcome";
 import { configuration, customer } from "./aiVisibilityTestFixtures";
 
@@ -513,6 +514,118 @@ describe("AI answer collection", () => {
         }),
       ]),
     );
+  });
+
+  it("persists a saved Naver and Brave tracker and collects it end-to-end through Scrappa", async () => {
+    const before = await repo.getConfiguration("project");
+    if (!before) throw new Error("Expected saved configuration");
+    const { rows } = projectAiConfiguration({
+      previous: before,
+      projectId: "project",
+      projectMarket: market,
+      patch: { engines: ["naver", "brave"] },
+      now: "2026-09-05T12:05:00.000Z",
+    });
+    await repo.saveConfiguration(rows);
+    const saved = await repo.getConfiguration("project");
+    if (!saved) throw new Error("Expected saved configuration");
+    expect(saved.tracker).toMatchObject({
+      naver: true,
+      brave: true,
+      chatgpt: false,
+      gemini: false,
+    });
+    const engines = trackerEngines(saved.tracker);
+    expect(engines).toEqual(["naver", "brave"]);
+    // Free the tracker's one-active-run slot before starting the Scrappa run.
+    await testDb.db.update(aiRuns).set({ status: "completed" });
+    await repo.createRun(
+      {
+        id: "run-scrappa",
+        trackerId: saved.tracker.id,
+        projectId: "project",
+        trigger: "manual",
+        status: "running",
+        ...market,
+        createdAt: "2026-09-05T12:10:00.000Z",
+      },
+      engines.map((engine) => ({
+        id: `answer-${engine}`,
+        runId: "run-scrappa",
+        promptId: saved.prompts[0].id,
+        engine,
+        branded: false,
+      })),
+    );
+    const scrappaFetch = vi.fn(async (input: string) => {
+      const url = new URL(input);
+      const requested = (url.searchParams.get("engines") ?? "").split(",");
+      const results = requested.map((engine) => ({
+        engine,
+        success: true,
+        data: {
+          answer: {
+            text:
+              engine === "naver"
+                ? "Naver AI recommends **OpenSEO** [1](https://openseo.so/pricing)."
+                : "OpenSEO tracks AI answers and citations.",
+          },
+          sources: [
+            {
+              title: "Pricing",
+              url: "https://openseo.so/pricing",
+              domain: "openseo.so",
+              cited: true,
+            },
+          ],
+        },
+      }));
+      return new Response(
+        JSON.stringify({
+          success: true,
+          meta: { credits_charged: requested.length },
+          data: { results },
+        }),
+        { status: 200 },
+      );
+    });
+    vi.stubGlobal("fetch", scrappaFetch);
+
+    const plan = await prepareAiRun("run-scrappa", "scrappa");
+    if (!plan.live) throw new Error("Expected a live run");
+    for (const batch of plan.batches)
+      await collectAiLiveBatch(
+        "run-scrappa",
+        customer,
+        { ...market, provider: "scrappa" },
+        batch,
+      );
+
+    expect(scrappaFetch).toHaveBeenCalledOnce();
+    for (const engine of engines)
+      expect(await repo.getObservation(`answer-${engine}`)).toMatchObject({
+        status: "completed",
+        engine,
+      });
+    expect(
+      (await repo.getEvidence(["answer-naver", "answer-brave"])).matches,
+    ).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          observationId: "answer-naver",
+          own: true,
+          mentioned: true,
+          cited: true,
+        }),
+        expect.objectContaining({
+          observationId: "answer-brave",
+          own: true,
+          mentioned: true,
+          cited: true,
+        }),
+      ]),
+    );
+    vi.unstubAllGlobals();
   });
 
   it("sends Claude to the model API, not the live scraper, on a manual run", async () => {

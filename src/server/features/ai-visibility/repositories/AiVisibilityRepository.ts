@@ -78,6 +78,8 @@ async function enableScheduleIfUnchanged(
         eq(aiTrackers.perplexity, tracker.perplexity),
         eq(aiTrackers.googleAiOverview, tracker.googleAiOverview),
         eq(aiTrackers.googleAiMode, tracker.googleAiMode),
+        eq(aiTrackers.naver, tracker.naver),
+        eq(aiTrackers.brave, tracker.brave),
         eq(aiTrackers.scheduleInterval, tracker.scheduleInterval),
         tracker.nextCheckAt === null
           ? isNull(aiTrackers.nextCheckAt)

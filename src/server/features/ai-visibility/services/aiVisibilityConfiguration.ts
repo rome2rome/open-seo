@@ -3,7 +3,6 @@ import type { AiTrackerPatch } from "@/types/schemas/ai-visibility";
 import {
   AI_DEFAULT_TOPIC,
   AI_PROMPT_LIMIT,
-  aiEngineIsScrappaOnly,
   aiPromptLimit,
   ownBrandName,
   type AiBrand,
@@ -28,6 +27,8 @@ export function trackerEngines(tracker: TrackerRow): AiEngine[] {
     ...(tracker.googleAiMode ? (["google_ai_mode"] as const) : []),
     ...(tracker.claude ? (["claude"] as const) : []),
     ...(tracker.perplexity ? (["perplexity"] as const) : []),
+    ...(tracker.naver ? (["naver"] as const) : []),
+    ...(tracker.brave ? (["brave"] as const) : []),
   ];
 }
 
@@ -39,11 +40,10 @@ function engineColumns(engines: AiEngine[]) {
     googleAiMode: engines.includes("google_ai_mode"),
     claude: engines.includes("claude"),
     perplexity: engines.includes("perplexity"),
+    naver: engines.includes("naver"),
+    brave: engines.includes("brave"),
   };
 }
-
-const UNPERSISTED_ENGINE_MESSAGE =
-  "Naver and Brave need tracker columns before they can be saved. Choose another engine for now.";
 
 export function activeAiPrompts(config: ConfigurationRows): PromptRow[] {
   return config.prompts.filter((p) => !p.paused && !p.archived);
@@ -139,14 +139,8 @@ export function projectAiConfiguration(input: {
         },
         prompts: [],
       };
-  if (patch.engines) {
-    if (patch.engines.some(aiEngineIsScrappaOnly))
-      throw new AiVisibilityError(
-        "UNSUPPORTED_ENGINE",
-        UNPERSISTED_ENGINE_MESSAGE,
-      );
+  if (patch.engines)
     Object.assign(rows.tracker, engineColumns([...new Set(patch.engines)]));
-  }
   applyMarket(rows, patch, !previous, trackerEngines(rows.tracker));
   const counts = applyPrompts(rows, patch, now);
   const unarchived = rows.prompts.filter((p) => !p.archived);

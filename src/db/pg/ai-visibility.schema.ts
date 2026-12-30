@@ -25,6 +25,8 @@ export const aiTrackers = pgTable(
     perplexity: boolean("perplexity").notNull().default(false),
     googleAiOverview: boolean("google_ai_overview").notNull().default(false),
     googleAiMode: boolean("google_ai_mode").notNull().default(false),
+    naver: boolean("naver").notNull().default(false),
+    brave: boolean("brave").notNull().default(false),
     locationCode: integer("location_code").notNull().default(2840),
     languageCode: text("language_code").notNull().default("en"),
     scheduleInterval: text("schedule_interval", {

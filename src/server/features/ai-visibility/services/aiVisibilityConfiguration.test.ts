@@ -195,6 +195,31 @@ describe("AI check scope", () => {
     });
     expect(() => aiScope(rows, [paused.id])).toThrow(/active prompt IDs/);
   });
+
+  it("saves Naver and Brave on the tracker, reads them back and no longer rejects them as unsupported", () => {
+    expect(() => project({ engines: ["naver", "brave"] })).not.toThrow(
+      expect.objectContaining({ code: "UNSUPPORTED_ENGINE" }),
+    );
+    const created = project({ engines: ["naver", "brave"] });
+    expect(created.rows.tracker).toMatchObject({
+      chatgpt: false,
+      gemini: false,
+      googleAiOverview: false,
+      googleAiMode: false,
+      claude: false,
+      perplexity: false,
+      naver: true,
+      brave: true,
+    });
+    expect(aiScope(created.rows).engines).toEqual(["naver", "brave"]);
+
+    const updated = project({ engines: ["brave"] }, created.rows).rows;
+    expect(updated.tracker).toMatchObject({
+      naver: false,
+      brave: true,
+    });
+    expect(aiScope(updated).engines).toEqual(["brave"]);
+  });
 });
 
 describe("aiBrands", () => {
