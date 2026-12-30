@@ -135,6 +135,7 @@ import {
   getAuditStatusTool,
   runSiteAuditTool,
 } from "@/server/mcp/tools/site-audit-tools";
+import { contentBriefTool } from "@/server/mcp/tools/content-brief-tools";
 import {
   deleteSiteAuditTool,
   listSiteAuditsTool,
@@ -309,6 +310,7 @@ export function registerOpenSeoTools(
   register(getAuditPagesTool);
   register(getAuditLighthouseTool);
   register(auditTopFixesTool);
+  register(contentBriefTool);
   register(getReportFormatTool);
   register(saveReportTool);
   register(listReportsTool);
