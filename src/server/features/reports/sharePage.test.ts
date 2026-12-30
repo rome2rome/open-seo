@@ -4,9 +4,8 @@ import { renderSharePage } from "./sharePage";
 import { REPORT_IFRAME_SANDBOX } from "@/shared/report-sandbox";
 
 const mocks = vi.hoisted(() => ({
-  env: {
-    AUTH_MODE: "hosted",
-  },
+  // String map so each test can set or delete branding vars freely.
+  env: { AUTH_MODE: "hosted" } as Record<string, string>,
   getSharedReportByToken: vi.fn(),
 }));
 
@@ -31,6 +30,9 @@ const SHARED_REPORT = {
 
 beforeEach(() => {
   mocks.env.AUTH_MODE = "hosted";
+  delete mocks.env.APP_TITLE;
+  delete mocks.env.APP_LOGO_URL;
+  delete mocks.env.APP_ACCENT;
   mocks.getSharedReportByToken.mockResolvedValue(SHARED_REPORT);
 });
 
@@ -123,5 +125,60 @@ describe("renderSharePage", () => {
     if (token !== TOKEN) {
       expect(mocks.getSharedReportByToken).not.toHaveBeenCalled();
     }
+  });
+
+  // SearchAtlas sells white-label dashboards and reporting on Pro/Agency
+  // (docs/searchatlas/feature-map.md): the share page ships under the
+  // deployment's name, logo and accent, without OpenSEO's own marketing.
+  it("renders a white-label share page with the deployment's title, logo and accent", async () => {
+    mocks.env.APP_TITLE = "Acme Rank";
+    mocks.env.APP_LOGO_URL = "https://cdn.acme.test/logo.png";
+    mocks.env.APP_ACCENT = "#e11d48";
+
+    const response = await renderSharePage(TOKEN, request(), NONCE);
+    const html = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(html).toContain(
+      "<title>badseo.dev &lt;SEO&gt; audit - Acme Rank</title>",
+    );
+    expect(html).toContain(":root{--brand-accent:#e11d48}");
+    expect(html).toContain("Made with Acme Rank ");
+    const $ = load(html);
+    expect($('meta[property="og:site_name"]').attr("content")).toBe(
+      "Acme Rank",
+    );
+    expect($('meta[property="og:image:alt"]').attr("content")).toBe(
+      `${SHARED_REPORT.title} - Acme Rank`,
+    );
+    expect($('meta[name="twitter:image:alt"]').attr("content")).toBe(
+      `${SHARED_REPORT.title} - Acme Rank`,
+    );
+    expect($("header img.logo").attr("src")).toBe(
+      "https://cdn.acme.test/logo.png",
+    );
+    // No vendor name or marketing link reaches the white-label page.
+    expect(html).not.toContain("OpenSEO");
+    expect(html).not.toContain("openseo.so");
+    expect($("a.btn.primary").length).toBe(0);
+  });
+
+  it("drops the vendor link from a white-label dead end too", async () => {
+    mocks.env.APP_TITLE = "Acme Rank";
+    mocks.getSharedReportByToken.mockResolvedValue(null);
+
+    const response = await renderSharePage(TOKEN, request(), NONCE);
+    const html = await response.text();
+
+    expect(response.status).toBe(404);
+    expect(html).toContain("<title>Report unavailable - Acme Rank</title>");
+    expect(html).not.toContain("OpenSEO");
+    expect(html).not.toContain("openseo.so");
+  });
+
+  it("keeps the vendor CTA when branding is stock", async () => {
+    const response = await renderSharePage(TOKEN, request(), NONCE);
+    const html = await response.text();
+    expect(html).toContain("Try OpenSEO");
   });
 });

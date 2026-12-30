@@ -191,6 +191,13 @@ declare namespace Cloudflare {
     // Optional OpenRouter model slug override (defaults in openrouter.ts).
     OPENROUTER_MODEL?: string;
     AGENT_MODEL?: string;
+    // White-label branding for report share pages and their social images
+    // (src/server/features/reports/branding.ts). Unset keeps stock OpenSEO.
+    // APP_LOGO_URL is an https URL or a path on this site; APP_ACCENT is a hex
+    // colour (#rgb or #rrggbb).
+    APP_TITLE?: string;
+    APP_LOGO_URL?: string;
+    APP_ACCENT?: string;
   }
 }
 

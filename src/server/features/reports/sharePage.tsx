@@ -1,5 +1,6 @@
 import { reportPreview } from "./reportPreview";
 import { renderToStaticMarkup } from "react-dom/server";
+import { resolveReportBranding, type ReportBranding } from "./branding";
 import { formatRelativeTime } from "@/client/lib/relative-time";
 import { ReportRepository } from "@/server/features/reports/repositories/ReportRepository";
 import {
@@ -26,13 +27,16 @@ const MARKETING_URL = "https://openseo.so/?utm_source=shared_report";
 // product without loading its stylesheet. Dark follows the OS: an anonymous
 // reader has no stored preference.
 const STYLES = `
-:root{color-scheme:light dark;--bg:oklch(97% 0 0);--surface:oklch(100% 0 0);--border:oklch(92% 0 0);--text:oklch(20% 0 0);--muted:oklch(20% 0 0 / .5);--primary:oklch(50% 0.12 262);--primary-text:oklch(100% 0 0);--ghost-hover:oklch(20% 0 0 / .08)}
-@media (prefers-color-scheme:dark){:root{--bg:oklch(12% 0 0);--surface:oklch(18% 0 0);--border:oklch(27% 0 0);--text:oklch(92% 0 0);--muted:oklch(92% 0 0 / .5);--primary:oklch(66% 0.12 262);--ghost-hover:oklch(92% 0 0 / .1)}}
+:root{color-scheme:light dark;--bg:oklch(97% 0 0);--surface:oklch(100% 0 0);--border:oklch(92% 0 0);--text:oklch(20% 0 0);--muted:oklch(20% 0 0 / .5);--primary:var(--brand-accent);--primary-text:oklch(100% 0 0);--ghost-hover:oklch(20% 0 0 / .08)}
+@media (prefers-color-scheme:dark){:root{--bg:oklch(12% 0 0);--surface:oklch(18% 0 0);--border:oklch(27% 0 0);--text:oklch(92% 0 0);--muted:oklch(92% 0 0 / .5);--primary:color-mix(in oklab,var(--brand-accent) 78%,white);--ghost-hover:oklch(92% 0 0 / .1)}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
 .title{width:100%;min-width:0}
+.lockup{display:flex;align-items:center;gap:10px;min-width:0}
+.titles{min-width:0}
+.logo{width:24px;height:24px;flex:none;border-radius:6px;object-fit:contain}
 @media (min-width:640px){.title{width:auto;flex:1}}
 h1{margin:0;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta{margin:0;font-size:12px;color:var(--muted)}
@@ -77,10 +81,12 @@ function TryButton() {
 
 function Document({
   title,
+  brand,
   head,
   children,
 }: {
   title: string;
+  brand: ReportBranding;
   head?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -93,8 +99,15 @@ function Document({
           content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
         <meta name="robots" content="noindex, nofollow" />
-        <title>{`${title} - OpenSEO`}</title>
+        <title>{`${title} - ${brand.title}`}</title>
         {head}
+        {/* The accent is validated to a hex colour in branding.ts, so it
+            cannot break out of this declaration. */}
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `:root{--brand-accent:${brand.accent}}`,
+          }}
+        />
         <link rel="icon" href="/favicon.ico" />
         <style dangerouslySetInnerHTML={{ __html: STYLES }} />
       </head>
@@ -116,25 +129,30 @@ function htmlResponse(page: React.ReactElement, status: number): Response {
 }
 
 /** The two dead ends — a link that was never shared or was revoked, and an archived project. */
-function unavailable(heading: string, detail: string): Response {
+function unavailable(
+  brand: ReportBranding,
+  heading: string,
+  detail: string,
+): Response {
   // Every dead end answers 404, so a crawler, a monitor or a browser's history
   // sees a page that is not there rather than a 200 with an apology. The
   // generic title keeps the report's own title out of it: that is content the
   // link no longer grants access to.
   return htmlResponse(
-    <Document title="Report unavailable">
+    <Document title="Report unavailable" brand={brand}>
       <main>
         <h1>{heading}</h1>
         <p>{detail}</p>
-        <TryButton />
+        {brand.whiteLabel ? null : <TryButton />}
       </main>
     </Document>,
     404,
   );
 }
 
-const missing = () =>
+const missing = (brand: ReportBranding) =>
   unavailable(
+    brand,
     "This report isn't shared.",
     "The link may have been turned off, or the report may have been deleted.",
   );
@@ -150,13 +168,17 @@ export async function renderSharePage(
   request: Request,
   nonce: string,
 ): Promise<Response> {
-  if (!(await sharesEnabled())) return missing();
-  if (!SHARE_TOKEN_PATTERN.test(token)) return missing();
+  // White-label: the deployment's brand, not a hard-coded OpenSEO, titles the
+  // page and signs its preview tags (docs/searchatlas/feature-map.md).
+  const brand = await resolveReportBranding();
+  if (!(await sharesEnabled())) return missing(brand);
+  if (!SHARE_TOKEN_PATTERN.test(token)) return missing(brand);
 
   const report = await ReportRepository.getSharedReportByToken(token);
-  if (!report) return missing();
+  if (!report) return missing(brand);
   if (report.archived) {
     return unavailable(
+      brand,
       "This project has been archived.",
       "Its reports are hidden until the owner restores it.",
     );
@@ -176,10 +198,11 @@ export async function renderSharePage(
   return htmlResponse(
     <Document
       title={report.title}
+      brand={brand}
       head={
         <>
           <meta property="og:type" content="article" />
-          <meta property="og:site_name" content="OpenSEO" />
+          <meta property="og:site_name" content={brand.title} />
           <meta property="og:title" content={report.title} />
           <meta name="twitter:title" content={report.title} />
           {description ? (
@@ -192,11 +215,14 @@ export async function renderSharePage(
           <meta property="og:image" content={imageUrl} />
           <meta property="og:image:width" content="1200" />
           <meta property="og:image:height" content="630" />
-          <meta property="og:image:alt" content={`${report.title} - OpenSEO`} />
+          <meta
+            property="og:image:alt"
+            content={`${report.title} - ${brand.title}`}
+          />
           <meta name="twitter:image" content={imageUrl} />
           <meta
             name="twitter:image:alt"
-            content={`${report.title} - OpenSEO`}
+            content={`${report.title} - ${brand.title}`}
           />
           <meta name="twitter:card" content="summary_large_image" />
         </>
@@ -204,10 +230,24 @@ export async function renderSharePage(
     >
       <header>
         <div className="title">
-          <h1>{report.title}</h1>
-          <p className="meta">
-            Made with OpenSEO · Updated {formatRelativeTime(report.updatedAt)}
-          </p>
+          <div className="lockup">
+            {brand.logoUrl ? (
+              <img
+                className="logo"
+                src={brand.logoUrl}
+                alt=""
+                width={24}
+                height={24}
+              />
+            ) : null}
+            <div className="titles">
+              <h1>{report.title}</h1>
+              <p className="meta">
+                Made with {brand.title} · Updated{" "}
+                {formatRelativeTime(report.updatedAt)}
+              </p>
+            </div>
+          </div>
         </div>
         <div className="actions">
           <button type="button" className="btn" id="share">
@@ -228,7 +268,8 @@ export async function renderSharePage(
             </svg>
             <span>Share</span>
           </button>
-          <TryButton />
+          {/* A white-label deployment does not send its readers to OpenSEO. */}
+          {brand.whiteLabel ? null : <TryButton />}
         </div>
       </header>
       <iframe

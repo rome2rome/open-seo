@@ -1,12 +1,19 @@
 import { ImageResponse } from "takumi-js/response";
 import { domainField } from "@/types/schemas/domain";
+import { resolveReportBranding, type ReportBranding } from "./branding";
 import logo from "../../../public/android-chrome-192x192.png?inline";
 
 /** One template for all reports. Assets stay local; titles never go to an image service. */
 export async function renderReportSocialImage(
   title: string,
   projectDomain?: string | null,
+  // Optional: a caller that already resolved the brand passes it; the og.png
+  // route calls with the title alone and this resolves it from the env.
+  brand?: ReportBranding,
 ): Promise<Response> {
+  // White-label: brand name, mark and accent come from the deployment's
+  // branding (docs/searchatlas/feature-map.md), stock OpenSEO when unset.
+  const branding = brand ?? (await resolveReportBranding());
   // Projects normally store a bare domain. Also handle older full URLs, and
   // omit missing/invalid websites rather than failing an otherwise valid card.
   const domain = domainField.safeParse(projectDomain);
@@ -24,11 +31,26 @@ export async function renderReportSocialImage(
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-        <img src={logo} width={64} height={64} style={{ borderRadius: 14 }} />
+        <img
+          src={branding.logoUrl ?? logo}
+          width={64}
+          height={64}
+          style={{ borderRadius: 14, objectFit: "contain" }}
+        />
         <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: -1 }}>
-          OpenSEO
+          {branding.title}
         </div>
       </div>
+      <div
+        style={{
+          display: "flex",
+          width: 72,
+          height: 6,
+          borderRadius: 3,
+          marginTop: 20,
+          backgroundColor: branding.accent,
+        }}
+      />
       <div
         style={{
           display: "flex",

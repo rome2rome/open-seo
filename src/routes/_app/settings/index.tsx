@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { MonitorIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { btnClass, Seg } from "@/client/components/optic";
 import { ApiKeySettings } from "@/client/features/settings/ApiKeySettings";
+import { BrandingSettings } from "@/client/features/settings/BrandingSettings";
 import { CurrencySetting } from "@/client/features/settings/CurrencySetting";
 import { DistanceUnitSetting } from "@/client/features/settings/DistanceUnitSetting";
 import { everyAppAccountQueryOptions } from "@/client/features/every-app/everyAppAccountQueries";
@@ -41,6 +42,9 @@ function PersonalSettings() {
         <DistanceUnitSetting />
         <CurrencySetting />
       </Section>
+
+      {/* Admin only: renders nothing for members. */}
+      <BrandingSettings />
 
       {isEveryAppClientAuthMode() ? <EveryAppSettings /> : null}
 
