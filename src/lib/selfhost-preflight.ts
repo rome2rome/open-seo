@@ -190,6 +190,20 @@ function checkDataForSeo(env: EnvRecord, items: PreflightItem[]): void {
   }
 
   if (!key) {
+    // The clone's alternative SEO data providers (LiteScrape SERP/keyword
+    // research, Scrappa backlinks/keyword volume) replace DataForSEO on this
+    // deployment, so a key here means the data features are available.
+    const litescrape = get(env, "LITESCRAPE_API_KEY");
+    if (litescrape || get(env, "SCRAPPA_API_KEY")) {
+      items.push({
+        key: "dataforseo",
+        name: litescrape ? "LITESCRAPE_API_KEY" : "SCRAPPA_API_KEY",
+        level: "ok",
+        message:
+          "DataForSEO not set — SEO data is served through LiteScrape/Scrappa instead (SERP_PROVIDER=litescrape, BACKLINKS_PROVIDER=scrappa).",
+      });
+      return;
+    }
     items.push({
       key: "dataforseo",
       name: "DATAFORSEO_API_KEY",

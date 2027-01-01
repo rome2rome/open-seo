@@ -244,3 +244,17 @@ export async function hasProviderAccess(
 export function hasDataforseoAccess(): Promise<boolean> {
   return hasProviderAccess("dataforseo");
 }
+
+/**
+ * Whether any configured provider supplies SEO data for this deployment:
+ * DataForSEO (direct or through treg) or the alternative providers LiteScrape
+ * and Scrappa. Gates the "add your DataForSEO key" setup modal; direct
+ * DataForSEO call paths keep using hasDataforseoAccess.
+ */
+export async function hasSeoDataAccess(): Promise<boolean> {
+  return (
+    (await hasDataforseoAccess()) ||
+    (await hasLitescrapeAccess()) ||
+    (await hasScrappaAccess())
+  );
+}

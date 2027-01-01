@@ -12,6 +12,7 @@ import {
   getContextFetch,
   getDataforseoFetch,
   hasProviderAccess,
+  hasSeoDataAccess,
 } from "./provider-access";
 
 afterEach(() => {
@@ -170,5 +171,22 @@ describe("whose calls they are, behind the gateway", () => {
     const [call] = sent;
     expect(call.headers.get("x-everyapp-identity")).toBeNull();
     expect(call.headers.get("x-everyapp-org")).toBeNull();
+  });
+});
+
+describe("SEO data access", () => {
+  it("counts LiteScrape, Scrappa or treg keys as SEO data access", async () => {
+    expect(await hasSeoDataAccess()).toBe(false);
+
+    workerEnv.LITESCRAPE_API_KEY = "***";
+    expect(await hasSeoDataAccess()).toBe(true);
+    delete workerEnv.LITESCRAPE_API_KEY;
+
+    workerEnv.SCRAPPA_API_KEY = "***";
+    expect(await hasSeoDataAccess()).toBe(true);
+    delete workerEnv.SCRAPPA_API_KEY;
+
+    workerEnv.TREG_API_TOKEN = "treg";
+    expect(await hasSeoDataAccess()).toBe(true);
   });
 });

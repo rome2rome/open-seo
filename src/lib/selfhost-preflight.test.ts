@@ -59,4 +59,23 @@ describe("runSelfhostPreflight", () => {
     expect(itemFor(result, "Search Console")?.level).toBe("warn");
     expect(itemFor(result, "Search Console")?.message).toContain("32");
   });
+
+  it("accepts LiteScrape as the SEO data provider when DataForSEO is absent", () => {
+    const result = runSelfhostPreflight({
+      AUTH_MODE: "local_noauth",
+      LITESCRAPE_API_KEY: "***",
+    });
+
+    expect(result.failed).toBe(false);
+    const data = result.items.find((item) => item.key === "dataforseo");
+    expect(data?.level).toBe("ok");
+    expect(data?.name).toBe("LITESCRAPE_API_KEY");
+  });
+
+  it("still warns about missing SEO data without DataForSEO or an alternative provider", () => {
+    const result = runSelfhostPreflight({ AUTH_MODE: "local_noauth" });
+
+    const data = result.items.find((item) => item.key === "dataforseo");
+    expect(data?.level).toBe("warn");
+  });
 });
